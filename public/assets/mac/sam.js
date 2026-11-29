@@ -512,6 +512,7 @@
         if (kind === 'dock') {   // above the tile, a pointer at its foot aimed at the icon (engine's)
           const r = this.rectOf(tile.querySelector('img')), top = this.rectOf(this.dock).y;
           m.style.left = Math.max(5, Math.min(r.x + r.w / 2 - m.offsetWidth / 2, this.W - m.offsetWidth - 5)) + 'px'; m.style.top = top - 12 - 9 - m.offsetHeight + 'px';
+          // nosemgrep: react-unsanitized-method (K.TIP is the engine's constant SVG of the menu pointer, no input reaches it)
           m.insertAdjacentHTML('beforeend', `<i class="ptr">${K.TIP}</i>`); return;
         }
         if (kind !== 'file' && kind !== 'desk') m.classList.add('ctx');
