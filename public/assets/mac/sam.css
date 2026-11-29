@@ -1,0 +1,73 @@
+/* Save as Markdown's scene on the shared Mac (mac.css): Safari with Wikipedia's «Markdown», the desktop where the file
+   lands, TextEdit showing it. Points of his 1728 x 1117 screen, as mac.css. Measured 2026-11-29 (Opus 5.5): his Safari
+   27.2.1 (meas/win-article.png, ctx-*.png: toolbar, menus, accent), his TextEdit (meas/textedit.png: Menlo 21, his
+   setting), his Desktop (meas/desk-md.png: the file's icon), and Safari 27.2 in the test machine pics-27 (the window's
+   default frame, the page, the link menu). Unmeasured values say so. */
+@font-face{font-family:"Sam Mono";src:url(a/sam/font/mono.woff2) format("woff2");font-display:block}
+/* His accent: menus' highlight and the insertion point are #3478F6 on his Mac (27.2.1, lossless screenshots); Fully's
+   #0079FF came from a video. */
+.mac[data-scene="save-as-markdown"]{--accent:#3478f6}
+.mac[data-scene="save-as-markdown"] .mi.hl{background:#3478f6}
+.mac.foreign .desk.ptr{cursor:image-set(url(a/cur-pointinghand.png) 2x) 12 8,pointer}
+.mac.foreign .desk.ibeam{cursor:image-set(url(a/cur-ibeam.png) 2x) 12 11,text}
+.mac .desk.ptr{cursor:pointer}.mac .desk.ibeam{cursor:text}
+
+/* Windows of this scene: corners 17 (fitted to his captures: 34-35 px at 2x), the engine's rim and shadow. */
+.mac .win.sam .pane{border-radius:17px}
+.mac .win.sam.zoomed .pane,.mac .win.sam.full .pane{border-radius:0}
+
+/* Safari. Toolbar 52 tall, the page's own colour lifted 8 to 13 (his: page 27,26,24 under a toolbar of 35,34,33; the test
+   machine over Wikipedia's 16,20,24: 39,40,41), a 0.5 pt line of the toolbar + 8 under it. */
+.mac .sw .tb{position:absolute;left:0;right:0;top:0;height:52px;background:#272829;box-shadow:inset 0 -.5px #2f3031;touch-action:none}
+.mac .sw .tls,.mac .tw .tls{position:absolute;left:0;top:0;height:52px;width:88px}
+.mac .sw .tl{top:19px}.mac .sw .tl.r{left:19px}.mac .sw .tl.y{left:42px}.mac .sw .tl.g{left:65px}
+/* The address field alone (his word 2026-11-29: the toolbar's buttons would do nothing here): 280 at a 1100 window, 415 at
+   1728 (his), 328 at 1324 by the same line; fill toolbar + 13, as his capture. */
+.mac .sw .fld{position:absolute;top:8px;height:36px;border-radius:18px;background:#353637;box-shadow:inset 0 0 0 1px #3e3f40;overflow:hidden}
+.mac .sw .fld .in{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:7.5px;padding:0 14px;white-space:nowrap}
+.mac .sw .fld img{width:12px;height:12px;border-radius:2px;flex:none}
+.mac .sw .fld .u{font-size:13px;font-weight:500;letter-spacing:0;color:#fff;overflow:hidden;text-overflow:ellipsis}
+.mac .sw .fld.focus{box-shadow:inset 0 0 0 1px #3e3f40,0 0 0 3.5px rgba(52,120,246,.75)}
+.mac .sw .fld.focus .in{justify-content:flex-start;padding-left:14px}
+.mac .sw .fld.focus .u{background:rgba(52,120,246,.55);border-radius:2px}
+.mac .sw .view{position:absolute;left:0;right:0;top:52px;bottom:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;background:#101418;
+  -webkit-overflow-scrolling:touch}
+.mac .sw .view::-webkit-scrollbar{display:none}
+.mac .sw .pgs{position:relative;margin:0 auto;overflow:hidden}
+.mac .sw .pg{position:absolute;left:0;top:0;transform-origin:0 0}
+.mac .sw .pg img{display:block;width:100%;height:100%;-webkit-user-drag:none;pointer-events:none}
+.mac .sw .pg.blank img{visibility:hidden}
+/* A selection over the page's picture: Safari's highlight measured 53,81,113 over the page's 16,20,24 with the text
+   staying white, which «lighten» gives exactly for the background and keeps for the text. */
+.mac .sw .hl{position:absolute;background:#355171;mix-blend-mode:lighten;pointer-events:none}
+.mac .win.idle .sw .hl{background:#303841}
+
+/* TextEdit (the text area starts 1.4 pt above the title bar's foot, under it, so a capital stands 34.75 down, as his; his: Menlo 21 for plain text; DejaVu Sans Mono is Menlo's own source, the same advance 0.602 em and height
+   1.164 em, so lines wrap where his do): title bar 32 of grey 36 with a 0.5 pt line of 46, the text on 30, white;
+   lights 9 / 32 / 55 from the left, 9 down; the file's proxy icon 16 at 84.5, its name bold grey 160 from 106. */
+.mac .tw .tbar{position:absolute;z-index:2;left:0;right:0;top:0;height:32px;background:#242424;box-shadow:inset 0 -.5px #2e2e2e;touch-action:none}
+.mac .tw .tl{top:9px}.mac .tw .tl.r{left:9px}.mac .tw .tl.y{left:32px}.mac .tw .tl.g{left:55px}
+.mac .tw .tt{position:absolute;left:84px;right:16px;top:0;height:32px;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;
+  letter-spacing:.1px;color:#a0a0a0;white-space:nowrap;overflow:hidden;pointer-events:none}
+.mac .tw .tt img{width:16px;height:16px;flex:none;margin-right:0}
+.mac .tw .tt svg{width:9px;height:6px;flex:none;margin-left:1px}
+.mac .win.idle .tw .tt{color:#5e5e5e}
+.mac .tw textarea{position:absolute;left:0;right:0;top:30.6px;bottom:0;box-sizing:border-box;margin:0;border:0;outline:0;resize:none;
+  background:#1e1e1e;color:#fff;caret-color:#3478f6;font:21px/24.45px "Sam Mono",Menlo,monospace;letter-spacing:0;padding:0 10px;
+  -webkit-user-select:text;user-select:text;white-space:pre-wrap;overflow-wrap:break-word;scrollbar-width:none;tab-size:8}
+.mac .tw textarea::-webkit-scrollbar{display:none}
+.mac .tw textarea::selection{background:rgba(52,120,246,.5)}
+
+/* The saved file on the desktop: Finder's icon view draws a text file as its first page, 66 x 88 within the 112 cell
+   (his Desktop, the file of 08:50); the engine's label under it. */
+.mac .icon.md .th img{width:auto;height:88px;border-radius:0}
+.mac .icon .lb.two{white-space:nowrap}
+
+/* Safari's context menus are narrower than the engine's (which keeps Finder's shortcut columns): measured 165 pt for the
+   page menu (Wikipedia, test machine), 169 with Develop's items on his Mac, the text 16.5 in and ~36.5 clear at the right;
+   a menu with a submenu row keeps ~72 (his word menu: 234.5 for «Look Up “reading”»). */
+.mac[data-scene="save-as-markdown"] .menu.ctx .mi .t{padding-right:6px}
+.mac[data-scene="save-as-markdown"] .menu.ctx.hassub .mi .t{padding-right:42px}
+
+/* The Mac takes the keyboard after a click in it (⌘A, ⌘C); no focus ring is drawn round the whole block. */
+.mac[data-scene="save-as-markdown"]:focus{outline:none}

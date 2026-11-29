@@ -141,9 +141,10 @@
   background:linear-gradient(#1f1f1f,#252525);box-shadow:inset 0 0 0 1px #474747;pointer-events:none}
 .mac .tip i{position:absolute;left:50%;bottom:-9px;width:30px;height:10px;margin-left:-15px}
 
-/* Sleep: the screen goes dark; any touch wakes it. */
-.mac .night{position:absolute;inset:0;z-index:100;background:#000;opacity:0;pointer-events:none;transition:opacity 1s}
-.mac .night.on{opacity:1;pointer-events:auto}
+/* Sleep: the screen goes black at once, the pointer with it; a click wakes it at once (mac.js). */
+.mac .night{position:absolute;inset:0;z-index:100;background:#000;display:none}
+.mac .night.on{display:block;cursor:none}
+.mac.foreign .desk .night.on{cursor:none}
 
 /* On an app page: the block between the lead and Download, wider than the text column, in a MacBook lid as Apple draws it without
    the notch (aluminium rim, black glass, the screen's top corners round). */
@@ -163,3 +164,19 @@
 .mac .icon[hidden]{display:none}
 .mac .menu .ptr{position:absolute;left:50%;bottom:-9px;width:30px;height:10px;margin-left:-15px}
 .mac .menu .ptr path:first-child{fill:#1f1f1f}
+/* Notification Center with nothing in it (his clicks on the clock, 2026-11-29 10:13, measured; mac.js says how it moves). */
+.mac .nc{position:absolute;z-index:47;left:0;top:0;width:1728px;height:0;overflow:visible;pointer-events:none}
+.mac .nc[hidden]{display:none}
+.mac .nc-t{position:absolute;left:1398.5px;top:75px;width:300px;text-align:center;font-size:13px;line-height:16px;font-weight:600;color:#e7e7e7;
+  letter-spacing:.05px;white-space:nowrap;pointer-events:auto}
+.mac .nc-b{position:absolute;left:1497px;top:124px;width:86px;height:24px;border-radius:12px;background:#1c1c1c;
+  box-shadow:inset 0 1px rgba(255,255,255,.24),inset 0 -1px rgba(255,255,255,.14);color:#6f6f6f;font-size:13px;line-height:24px;text-align:center;
+  white-space:nowrap;pointer-events:auto}
+.mac .mr .ck{cursor:default;position:relative}
+.mac .mr .ck:active::before{content:"";position:absolute;inset:-1px -9px;border-radius:12px;background:rgba(255,255,255,.145);z-index:-1}
+.mac .nc-g{position:absolute;left:1308px;top:0;width:420px;height:1117px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 90px);mask-image:linear-gradient(90deg,transparent,#000 90px)}
+/* The outline of the tile a dragged window would take (macOS 27, his Safari, measured): behind the windows. */
+.mac .tilepv{position:absolute;z-index:9;box-sizing:border-box;border-radius:16px;border:3px solid #8f8f8f;background:rgba(255,255,255,.02);
+  pointer-events:none;opacity:0;transition:opacity .13s ease-out}
+.mac .tilepv.on{opacity:1;transition:opacity .25s cubic-bezier(.1,.6,.3,1)}

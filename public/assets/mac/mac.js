@@ -17,7 +17,7 @@
   const MB = 33, DOCK_TOP = 962, TITLE = 52;
   const IMG = { src: BASE + 'a/minard.jpg', w: 2003, h: 955, name: 'Minard, Campagne de Russie 1812-1813.jpg' };
   const spring = (t) => 1 - (1 + 27 * t) * Math.exp(-27 * t);
-  const ease = { inOut: (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2), out: (t) => 1 - Math.pow(1 - t, 3), in: (t) => t * t * t };
+  const ease = { in2: (t) => t * t, inOut: (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2), out: (t) => 1 - Math.pow(1 - t, 3), in: (t) => t * t * t };
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const touchOnly = matchMedia('(pointer: coarse)').matches && !matchMedia('(pointer: fine)').matches;
   const onMac = /Mac/.test(navigator.platform || navigator.userAgent) && !touchOnly;
@@ -103,6 +103,99 @@
       this.ck.firstChild.textContent = `${WD[d.getDay()]} ${d.getDate()} ${MO[d.getMonth()]}`;
       this.ck.lastChild.textContent = `${h % 12 || 12}:${two(d.getMinutes())}:${two(d.getSeconds())} ${h < 12 ? 'AM' : 'PM'}`;
       setTimeout(() => this.clock(), 1010 - d.getMilliseconds());
+    }
+
+    // —— Notification Center (his clicks on the date and time, 2026-11-29 10:13, measured frame by frame in that recording) ——
+    // The clock opens it; the clock again, any other click or Escape closes it. With nothing to show it holds «No recent
+    // notifications» (ink 1472.5-1624.5, its foot at 87.5, #e7e7e7) and Edit Widgets (1497-1583 x 124-148), which the block does
+    // not perform, so it stays as dim as his (#6f6f6f on #1c1c1c) and answers nothing. In: it slides in from 367 pt to the right
+    // as x = 367·e^(−15t) (its offset falls by 0.78 every 60th of a second); out: 0.15 s, accelerating, the same 367 pt. What
+    // lies under its right side is blurred (Safari's toolbar buttons under it in that recording: their edges gone, the address
+    // field at its left edge only softened; blur radius and edge unmeasured: 6 pt, 420 pt wide fading over its left 90).
+    ncPress(tg) {
+      if (tg.closest('.mr .ck')) { this.ncToggle(); return true; }
+      if (!this.ncOn) return false;
+      if (tg.closest('.nc')) return true;
+      this.ncClose(); return !tg.closest('.mt');   // a menu title still opens its menu
+    }
+    ncToggle() { if (this.ncOn) this.ncClose(); else this.ncOpen(); }
+    ncOpen() {
+      this.closeMenu(true); this.hideTip && this.hideTip();
+      if (!this.nc) {
+        this.nc = el('div', 'nc', '<div class="nc-g"></div><div class="nc-t">No recent notifications</div><div class="nc-b">Edit Widgets</div>');
+        this.desk.append(this.nc);
+      }
+      this.ncOn = true; this.nc.hidden = false; const id = this.ncAnim = (this.ncAnim || 0) + 1, s = this.nc.style;
+      if (still.matches) { s.transform = ''; return; }
+      const t0 = performance.now();
+      const step = (ts) => { if (id !== this.ncAnim) return; const t = (ts - t0) / 1000, x = 367 * Math.exp(-15 * t);
+        s.transform = x < .2 ? '' : `translateX(${x}px)`; if (x >= .2) requestAnimationFrame(step); };
+      s.transform = 'translateX(367px)'; requestAnimationFrame(step);
+    }
+    ncClose() {
+      if (!this.ncOn) return; this.ncOn = false; const id = this.ncAnim = (this.ncAnim || 0) + 1, s = this.nc.style;
+      if (still.matches) { this.nc.hidden = true; return; }
+      const from = parseFloat((s.transform.match(/-?[\d.]+/) || [0])[0]) || 0, t0 = performance.now();
+      const step = (ts) => { if (id !== this.ncAnim) return; const t = Math.min(1, (ts - t0) / 150);
+        s.transform = `translateX(${from + (367 - from) * ease.in2(t)}px)`;
+        if (t < 1) requestAnimationFrame(step); else { this.nc.hidden = true; s.transform = ''; } };
+      requestAnimationFrame(step);
+    }
+
+    // —— Tiling by dragging a title bar to the screen's edges (macOS 27; his Safari, 2026-11-29 10:16:56-10:17:02, measured in that
+    // recording): when the pointer reaches the left or right edge the half's outline shows (16 pt corners, a 3 pt rim of grey
+    // 143, a fill of grey 5), fading in over ~0.17 s and out in ~0.13 s; near a corner (unmeasured: 120 pt along the edge) a
+    // quarter's; at the top edge the whole visible frame (Fill). Let go there and the window springs into it (Fill's spring);
+    // drag it out again and it takes back its size (the engine's tile memory). ——
+    tileZone(q) {
+      const W = this.W, H = this.H, c = 120, left = q.x <= 1, right = q.x >= W - 1, top = q.y <= 1;
+      if (left || right) { const s = left ? 'Left' : 'Right'; if (q.y < MB + c) return 'Top ' + s; if (q.y > H - c) return 'Bottom ' + s; return s; }
+      if (top) return 'Fill';
+      return null;
+    }
+    tileFrame(z) {
+      const v = this.vis(), hw = v.w / 2, hh = v.h / 2;
+      const R = { Fill: [0, 0, v.w, v.h], Left: [0, 0, hw, v.h], Right: [hw, 0, hw, v.h], 'Top Left': [0, 0, hw, hh], 'Top Right': [hw, 0, hw, hh],
+        'Bottom Left': [0, hh, hw, hh], 'Bottom Right': [hw, hh, hw, hh] }[z];
+      return R && { x: v.x + R[0], y: v.y + R[1], w: R[2], h: R[3] };
+    }
+    tilePreview(z) {
+      if (z === this.pvZone) return; this.pvZone = z;
+      const old = this.pv; this.pv = null;
+      if (old) { old.classList.remove('on'); setTimeout(() => old.remove(), 160); }
+      if (!z) return;
+      const f = this.tileFrame(z), p = this.pv = el('div', 'tilepv');
+      Object.assign(p.style, { left: f.x + 'px', top: f.y + 'px', width: f.w + 'px', height: f.h + 'px' });
+      this.desk.append(p); p.getBoundingClientRect(); p.classList.add('on');
+    }
+
+    // —— A document window out of its file's icon and back (TextEdit opening his file, 2026-11-29 10:18:51 and 10:18:57, measured
+    // frame by frame): the window's own picture grows from the icon's page to its frame, its share of the way after
+    // 0.012 s 0.042, 0.029 s 0.148, 0.054 s 0.343, 0.087 s 0.624, 0.120 s 0.860, 0.154 s 0.988, done at 0.19 s; the icon's
+    // white page rides inside it at its own shape and is gone by 45 % of the way, while the window, faint at the start, is
+    // whole there. Closing runs the same path back to the icon in 0.17 s, fading out. ——
+    zoomWin(node, from, to, back, thumb) {
+      const P = [[0, 0], [.012, .042], [.02, .092], [.029, .148], [.037, .208], [.045, .275], [.054, .343], [.07, .485], [.087, .624],
+        [.104, .752], [.12, .86], [.137, .941], [.154, .988], [.17, .999], [.19, 1]];
+      const at = (t) => { for (let i = 1; i < P.length; i++) if (t <= P[i][0]) { const [t0, q0] = P[i - 1], [t1, q1] = P[i]; return q0 + (q1 - q0) * (t - t0) / (t1 - t0); } return 1; };
+      const s = node.style, len = back ? .17 : .19;
+      if (still.matches) { s.transform = ''; s.opacity = ''; return Promise.resolve(); }
+      s.transformOrigin = '0 0';
+      const im = !back && thumb ? el('img', 'fly') : null; if (im) { im.src = thumb.src; this.desk.append(im); }
+      const frame = (q) => { const r = { x: from.x + (to.x - from.x) * q, y: from.y + (to.y - from.y) * q, w: from.w + (to.w - from.w) * q, h: from.h + (to.h - from.h) * q };
+        s.transform = `translate(${r.x - to.x}px,${r.y - to.y}px) scale(${r.w / to.w},${r.h / to.h})`;
+        if (im) { const h = Math.min(r.h, r.w / thumb.ar), w = h * thumb.ar;
+          Object.assign(im.style, { left: r.x + (r.w - w) / 2 + 'px', top: r.y + (r.h - h) / 2 + 'px', width: w + 'px', height: h + 'px', opacity: String(Math.max(0, 1 - q / .45)) }); }
+        return r; };
+      return new Promise((res) => {
+        const t0 = performance.now();
+        const step = (ts) => {
+          const t = Math.min(len, (ts - t0) / 1000), q = back ? at((1 - t / len) * .19) : at(t);
+          frame(q); s.opacity = back ? String(Math.min(1, q / .6)) : String(.3 + .7 * Math.min(1, q / .45));
+          if (t < len) requestAnimationFrame(step); else { if (im) im.remove(); res(); }
+        };
+        frame(back ? 1 : 0); s.opacity = back ? '1' : '.3'; requestAnimationFrame(step);
+      });
     }
 
     // —— geometry ——
@@ -290,7 +383,7 @@
         if (s.startsWith('[search field]')) { rows.push({ search: true }); continue; }
         if (s.startsWith('[tag colour dots')) { rows.push({ tags: true }); continue; }
         let [t, k = '', fl = '', ic = ''] = s.split('|');
-        if (t === 'Undo' && this.trashed && this.app === 'Finder') { rows.push({ t: `Undo Move of “${IMG.name}”`, k, fl: '', ic: '', a: 'Undo Trash' }); continue; }
+        if (t === 'Undo' && this.trashed && this.app === 'Finder') { rows.push({ t: `Undo Move of “${this.trashedName || IMG.name}”`, k, fl: '', ic: '', a: 'Undo Trash' }); continue; }
         if (t === IMG.name && name === 'Window') { if (this.state === 'closed') continue; }
         rows.push({ t, k, fl, ic: ic.replace(/^icon:/, '') });
       }
@@ -305,7 +398,7 @@
         if (r.search) { p.append(el('div', 'msearch', `<i class="ic" style="${this.mask('magnifyingglass@14-small-semibold')}"></i><span>Search</span>`)); continue; }
         if (r.tags) { const e = el('div', 'tags'); e.innerHTML = [['#ff6b6b', '#ea4143'], ['#ffa85f', '#e8873a'], ['#fedd55', '#e3bd2f'], ['#69da7c', '#45bd59'], ['#4da7fe', '#2e86e0'], ['#e460f5', '#c43dd6'], ['#adadb1', '#909094']].map(([f, r]) => `<i style="background:${f};box-shadow:inset 0 0 0 1px ${r}"></i>`).join(''); p.append(e); continue; }
         if (r.fl.includes('h')) { p.append(el('div', 'mi hd', r.t)); continue; }
-        const off = r.fl.includes('o') || this.dims(r.t, name);
+        const off = r.fl.includes('o') || this.dims(r.t, name) || !this.enabled(r.a || r.t, name, r.fl.includes('s'));
         const it = el('div', 'mi' + (off ? ' off' : '') + (r.fl.includes('s') ? ' sub' : ''));
         const ck = this.checked(r.t, name); const isChecked = ck === null ? r.fl.includes('c') : ck;
         const colour = r.ic && /^(app|file):/.test(r.ic);
@@ -324,6 +417,17 @@
       }
       return p;
     }
+    // An item either does something here or is drawn dimmed, the macOS way: never one that lights up and does nothing (his
+    // word 2026-11-29 12:38, for every block). can() names what the scene performs; a submenu's row is live only while one
+    // of its own items is.
+    can(a) { return Mac.DOES.has(a) || a === IMG.name; }
+    subItems(name, t) { const key = `${name} > ${t}`; return (M.subs[this.app] || {})[key] || (M.subs.ctx || {})[key]; }
+    enabled(a, name, sub) {
+      if (!sub) return this.can(a, name);
+      const items = this.subItems(name, a); if (!items) return false;
+      return items.some((s) => { if (s === '---' || s.startsWith('[')) return false; const [t, , fl = ''] = s.split('|');
+        return !fl.includes('h') && !fl.includes('o') && !this.dims(t, a) && this.enabled(t, a, fl.includes('s')); });
+    }
     mask(n) { return `-webkit-mask-image:url('${BASE}a/menu/${n}.png');mask-image:url('${BASE}a/menu/${n}.png')`; }
     // Marks that follow the Mac's state: the window in the Window menu, the sidebar's mode in View.
     checked(t, name) {
@@ -332,6 +436,7 @@
       return null;
     }
     dims(t, name) {
+      if (t === 'Select All') return this.app !== 'Finder' || this.icon.hidden;
       if (this.app !== 'Preview') return false;
       const has = ['open', 'full'].includes(this.state);
       if (['Close Window', 'Close All', 'Minimize', 'Zoom', 'Fill', 'Center', 'Move & Resize', 'Full Screen Tile', 'Enter Full Screen', 'Hide Sidebar', 'Thumbnails'].includes(t)) return !has || (this.state === 'full' && !['Enter Full Screen', 'Close Window'].includes(t));
@@ -400,10 +505,11 @@
         case 'Hide Preview': if (this.state === 'open') this.state = 'hidden'; this.app = 'Finder'; this.paint(); break;
         case 'Bring All to Front': case IMG.name: this.open(); break;
         case 'Preview': if (!this.running) this.launch().then(() => { this.app = 'Preview'; this.paint(); }); else this.focus('Preview'); break;
-        case 'Sleep': this.night.classList.add('on'); break;
+        case 'Sleep': this.sleep(); break;
         case 'Open': case 'Preview (default)': case 'Show All Windows': this.open(); break;
         case 'Move to Trash': if (!this.trashed && this.app === 'Finder') this.trash(); break;
         case 'Undo Trash': this.untrash(); break;
+        case 'Select All': if (this.app === 'Finder' && !this.icon.hidden) this.icon.classList.add('sel'); break;
         case 'Hide': if (this.state === 'open') this.state = 'hidden'; this.app = 'Finder'; this.paint(); break;
         case 'Quit': this.quit(); break;
         default: if (['Left', 'Right', 'Top', 'Bottom', 'Top Left', 'Top Right', 'Bottom Left', 'Bottom Right'].includes(a)) this.tileTo(a);
@@ -452,7 +558,8 @@
       D.addEventListener('pointerleave', () => { this.hideTip(); this.tipFor = null; this.setCursor(null); });
       D.addEventListener('pointerdown', (e) => {
         const p = this.pt(e), tg = e.target;
-        if (this.night.classList.contains('on')) { this.night.classList.remove('on'); return; }
+        if (this.asleep()) { this.wake(); return; }
+        if (this.ncPress(tg)) return;
         // A secondary click (right button, or Control with the left) opens the menu of what is under it, as on a Mac.
         if (e.button === 2 || (e.button === 0 && e.ctrlKey)) { this.context(tg, p); return; }
         if (e.button > 0) return;
@@ -509,9 +616,12 @@
               if (!moved) { moved = true; this.anim = 0; }
               if (this.tile) { const t = this.tile; this.tile = null; off.x = Math.min(t.w - 100, Math.max(100, off.x / this.f.w * t.w)); this.put({ ...this.f, w: t.w, h: t.h }); }
               this.put(this.clampTo({ ...this.f, x: Math.round(q.x - off.x), y: Math.round(q.y - off.y) }));
+              this.tilePreview(this.tileZone(q));
             },
+            cancel: () => this.tilePreview(null),
             up: (ev) => {
-              const q = this.pt(ev);
+              const q = this.pt(ev), z = moved && this.tileZone(q); this.tilePreview(null);
+              if (z) { if (z === 'Fill') this.fillTile(); else this.tileTo(z); return; }
               if (second && Math.hypot(q.x - p.x, q.y - p.y) <= 4 / this.k && !ev.altKey && !ev.shiftKey && !ev.metaKey && !ev.ctrlKey) {
                 if (this.mode === 'macos') this.fillTile(); else this.fully();
               }
@@ -580,7 +690,7 @@
       D.addEventListener('pointerup', end); D.addEventListener('pointercancel', end);
       D.addEventListener('dblclick', (e) => e.preventDefault());
       D.addEventListener('contextmenu', (e) => e.preventDefault());   // the browser's own menu never opens over the Mac (a double tap never zooms the page: above)
-      addEventListener('keydown', (e) => { if (e.key === 'Escape') { clearTimeout(this.holdTimer); if (this.menu) this.closeMenu(); else if (this.state === 'full') this.fullScreen(); } });
+      addEventListener('keydown', (e) => { if (this.asleep() && this.root.contains(document.activeElement)) { this.wake(); e.preventDefault(); return; } if (e.key === 'Escape') { clearTimeout(this.holdTimer); if (this.ncOn) this.ncClose(); else if (this.menu) this.closeMenu(); else if (this.state === 'full') this.fullScreen(); } });
       document.addEventListener('pointerdown', (e) => { if (this.menu && !this.root.contains(e.target)) this.closeMenu(); });
     }
     // Finder's grid on his desktop (rec5/spec.md §3): columns centred at 1662.75 − 121.5·i, cells 36 + 138·j down, 7 rows.
@@ -611,8 +721,25 @@
       setTimeout(() => { this.icon.hidden = true; this.icon.classList.remove('sel'); this.trashed = true; }, still.matches ? 0 : 630);
     }
     untrash() { this.icon.hidden = false; this.trashed = false; this.icon.classList.add('sel'); }
+    // Sleep (Apple menu): the screen goes black at once, as a MacBook's does, pointer and all; a click or a key wakes it at
+    // once, the screen as it was (his word 2026-11-29 12:38: no fade, no animation).
+    sleep() { this.closeMenu(true); this.night.classList.add('on'); }
+    asleep() { return this.night.classList.contains('on'); }
+    wake() { this.night.classList.remove('on'); }
     button(b) { if (b === 'close') this.close(); else if (b === 'mini') this.minimize(); else this.fullScreen(); }
   }
-  const start = () => document.querySelectorAll('.mac').forEach((r) => { r.mac = new Mac(r); });
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  // What Fully's scene performs (act() below); every other item of its measured menus is dimmed.
+  Mac.DOES = new Set(['Close Window', 'Close All', 'Minimize', 'Zoom', 'Fill', 'Center', 'Return to Previous Size', 'Enter Full Screen',
+    'Thumbnails', 'Hide Sidebar', 'Quit Preview', 'Hide Preview', 'Bring All to Front', 'Preview', 'Sleep', 'Open', 'Preview (default)',
+    'Show All Windows', 'Move to Trash', 'Undo Trash', 'Hide', 'Quit', 'Select All',
+    'Left', 'Right', 'Top', 'Bottom', 'Top Left', 'Top Right', 'Bottom Left', 'Bottom Right']);
+  // Scenes other than Fully's Preview subclass Mac in a script of their own (window.MAC_SCENES[name] = (Mac, kit) => class)
+  // and are picked by the block's data-scene. Started after every deferred script has run (DOMContentLoaded), so a
+  // scene's file loaded after this one is already registered; without one, the block is Fully's as before.
+  window.MAC_ENGINE = { Mac, BASE, M, spring, ease, still, touchOnly, onMac, el, wait, GLYPH, TIP, APPLE };
+  const start = () => document.querySelectorAll('.mac').forEach((r) => {
+    const S = (window.MAC_SCENES || {})[r.dataset.scene];
+    r.mac = S ? new (S(Mac, window.MAC_ENGINE))(r) : new Mac(r);
+  });
+  if (document.readyState !== 'complete') document.addEventListener('DOMContentLoaded', start); else start();
 })();
