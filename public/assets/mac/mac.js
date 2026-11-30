@@ -72,11 +72,22 @@
     }
     paintDock() {
       const t = (name, img) => `<div class="tile" data-t="${name}"><img src="${img}" alt=""></div>`;
-      this.dock.innerHTML = t('Finder', BASE + 'a/finder.png') + (this.running ? t('Preview', BASE + 'a/preview.png') : '') + '<div class="dsep"></div>' + t('Trash', BASE + 'a/trash.png');
+      this.dock.innerHTML = t('Preview', BASE + 'a/preview.png');
+    }
+    hasLiveItems(items, name) {
+      return items.some((s) => {
+        if (s === '---' || s.startsWith('[')) return false;
+        const [t, , fl = ''] = s.split('|');
+        if (t === 'Undo' && this.trashed && this.app === 'Finder') return true;
+        if (t === IMG.name && name === 'Window' && this.state === 'closed') return false;
+        if (fl.includes('h') || fl.includes('o')) return false;
+        return this.enabled(t, name, fl.includes('s'));
+      });
     }
     paintMenuBar() {
       this.ml.innerHTML = `<div class="mt apple" data-m="-1">${APPLE}</div>` +
-        M[this.app].map(([n], i) => `<div class="mt${i === 0 ? ' app' : ''}" data-m="${i}"><span>${n}</span></div>`).join('');
+        M[this.app].map(([n, items], i) => (i === 0 || this.hasLiveItems(items, n))
+          ? `<div class="mt${i === 0 ? ' app' : ''}" data-m="${i}"><span>${n}</span></div>` : '').join('');
     }
     paint() {
       this.paintMenuBar();
@@ -122,7 +133,7 @@
     ncOpen() {
       this.closeMenu(true); this.hideTip && this.hideTip();
       if (!this.nc) {
-        this.nc = el('div', 'nc', '<div class="nc-g"></div><div class="nc-t">No recent notifications</div><div class="nc-b">Edit Widgets</div>');
+        this.nc = el('div', 'nc', '<div class="nc-g"></div><div class="nc-t">No recent notifications</div>');
         this.desk.append(this.nc);
       }
       this.ncOn = true; this.nc.hidden = false; const id = this.ncAnim = (this.ncAnim || 0) + 1, s = this.nc.style;
@@ -314,24 +325,17 @@
     // Dock: a launch widens it with the new tile growing from a point and one bounce; a quit closes the gap.
     async launch() {
       this.running = true; this.paintDock();
-      const t = this.dock.querySelector('[data-t="Preview"]'); if (still.matches) return;
-      t.style.cssText = 'width:0;margin:0;transform:scale(0)';
-      t.getBoundingClientRect();
-      t.style.transition = 'width .33s cubic-bezier(.45,0,.55,1),margin .33s cubic-bezier(.45,0,.55,1),transform .33s cubic-bezier(.45,0,.55,1)';
-      t.style.cssText += ';width:128px;margin:0 3px;transform:translateY(-31px)';
-      await wait(340);
-      t.style.transition = 'transform .28s cubic-bezier(.45,0,.55,1)'; t.style.transform = '';
+      const t = this.dock.querySelector('[data-t="Preview"]'); if (!t || still.matches) return;
+      t.style.transition = 'transform .22s cubic-bezier(.45,0,.55,1)'; t.style.transform = 'translateY(-24px)';
+      await wait(230);
+      t.style.transition = 'transform .22s cubic-bezier(.45,0,.55,1)'; t.style.transform = '';
       await wait(120);
     }
     async quit() {
       if (this.busy) return;
       if (this.state === 'full') { this.mb.classList.remove('away'); this.dock.classList.remove('away'); this.win.classList.remove('full', 'reveal'); this.put(this.preFull); }
       this.lastFrame = { ...(this.state === 'closed' ? this.lastFrame || this.firstFrame() : this.f) };
-      this.state = 'closed'; this.tile = null; this.app = 'Finder'; this.paint();
-      await wait(240);
-      const t = this.dock.querySelector('[data-t="Preview"]');
-      if (t && !still.matches) { t.style.transition = 'width .44s cubic-bezier(.45,0,.55,1),margin .44s cubic-bezier(.45,0,.55,1),transform .44s cubic-bezier(.45,0,.55,1)'; t.style.cssText += ';width:0;margin:0;transform:scale(0)'; await wait(450); }
-      this.running = false; this.paintDock();
+      this.state = 'closed'; this.tile = null; this.app = 'Finder'; this.running = false; this.paint();
     }
     async minimize() {   // Scale, into Preview's own icon, passing behind the Dock
       if (this.busy || this.state !== 'open') return; this.busy = true;
@@ -366,28 +370,45 @@
     // A panel opens at once under its title, its left edge 16 pt left of the title's text, its top 1 pt under the bar.
     openMenu(i) {
       this.closeMenu(true); this.menuIx = i;
-      const titleEl = this.ml.querySelector(`[data-m="${i}"]`); titleEl.classList.add('on');
+      const titleEl = this.ml.querySelector(`[data-m="${i}"]`); if (!titleEl) return;
       const [name, items] = i < 0 ? ['Apple', M.apple] : M[this.app][i];
-      const p = this.menu = this.buildMenu(items, name);
+      const p = this.buildMenu(items, name);
+      if (!p) { this.menuIx = null; return; }
+      titleEl.classList.add('on');
+      this.menu = p;
       this.desk.append(p);
       const tx = this.rectOf(titleEl.firstElementChild || titleEl).x;
       p.style.left = Math.max(5, Math.min(tx - 16, this.W - p.offsetWidth - 5)) + 'px'; p.style.top = MB + 1 + 'px';
     }
     // One row: ✓ column, SF Symbol (a mask in the text's colour) or a colour icon, title, modifiers and key in two columns,
-    // the chevron. Widths come from the longest parts, as AppKit lays a menu out.
+    // the chevron. Permanently dead items (not enabled in this scene) are omitted so every menu holds only real actions.
     buildMenu(items, name) {
       const p = el('div', 'menu'); p.dataset.name = name;
-      const rows = [];
+      const raw = [];
       for (const s of items) {
-        if (s === '---') { rows.push({ sep: true }); continue; }
-        if (s.startsWith('[search field]')) { rows.push({ search: true }); continue; }
-        if (s.startsWith('[tag colour dots')) { rows.push({ tags: true }); continue; }
+        if (s === '---') { raw.push({ sep: true }); continue; }
+        if (s.startsWith('[search field]') || s.startsWith('[tag colour dots')) continue;
         let [t, k = '', fl = '', ic = ''] = s.split('|');
-        if (t === 'Undo' && this.trashed && this.app === 'Finder') { rows.push({ t: `Undo Move of “${this.trashedName || IMG.name}”`, k, fl: '', ic: '', a: 'Undo Trash' }); continue; }
+        if (t === 'Undo' && this.trashed && this.app === 'Finder') { raw.push({ t: `Undo Move of “${this.trashedName || IMG.name}”`, k, fl: '', ic: '', a: 'Undo Trash' }); continue; }
         if (t === IMG.name && name === 'Window') { if (this.state === 'closed') continue; }
-        rows.push({ t, k, fl, ic: ic.replace(/^icon:/, '') });
+        if (fl.includes('h')) { raw.push({ t, k, fl, ic: '' }); continue; }
+        if (fl.includes('o') || !this.enabled(t, name, fl.includes('s'))) continue;
+        raw.push({ t, k, fl, ic: ic.replace(/^icon:/, '') });
+      }
+      // Drop section headers with no live items beneath them, and collapse redundant separators.
+      const rows = [];
+      for (let i = 0; i < raw.length; i++) {
+        const r = raw[i];
+        if (r.fl && r.fl.includes('h')) {
+          let hasNext = false;
+          for (let j = i + 1; j < raw.length; j++) { if (raw[j].sep || (raw[j].fl && raw[j].fl.includes('h'))) break; hasNext = true; break; }
+          if (!hasNext) continue;
+        }
+        if (r.sep && (!rows.length || rows[rows.length - 1].sep)) continue;
+        rows.push(r);
       }
       while (rows.length && rows[rows.length - 1].sep) rows.pop();
+      if (!rows.length) return null;
       const checks = rows.some((r) => r.fl && (r.fl.includes('c') || this.checked(r.t, name) !== null));
       const c = document.createElement('canvas').getContext('2d'); c.font = '400 14px "Inter Mac"';
       const split = (k) => { const m = k.match(/^([⌃⌥⇧⌘🌐]*)(.*)$/u); return [m[1], m[2]]; };
@@ -395,10 +416,8 @@
       for (const r of rows) if (r.k) { const [a, b] = split(r.k); modW = Math.max(modW, c.measureText(a.replace(/🌐/gu, 'W')).width); keyW = Math.max(keyW, b === '🌐' || b === '🎤' ? 13 : c.measureText(b).width); }
       for (const r of rows) {
         if (r.sep) { const e = el('div', 'sep'); e.style.setProperty('--l', (checks ? 30 : 16) + 'px'); p.append(e); continue; }
-        if (r.search) { p.append(el('div', 'msearch', `<i class="ic" style="${this.mask('magnifyingglass@14-small-semibold')}"></i><span>Search</span>`)); continue; }
-        if (r.tags) { const e = el('div', 'tags'); e.innerHTML = [['#ff6b6b', '#ea4143'], ['#ffa85f', '#e8873a'], ['#fedd55', '#e3bd2f'], ['#69da7c', '#45bd59'], ['#4da7fe', '#2e86e0'], ['#e460f5', '#c43dd6'], ['#adadb1', '#909094']].map(([f, r]) => `<i style="background:${f};box-shadow:inset 0 0 0 1px ${r}"></i>`).join(''); p.append(e); continue; }
         if (r.fl.includes('h')) { p.append(el('div', 'mi hd', r.t)); continue; }
-        const off = r.fl.includes('o') || this.dims(r.t, name) || !this.enabled(r.a || r.t, name, r.fl.includes('s'));
+        const off = this.dims(r.t, name);
         const it = el('div', 'mi' + (off ? ' off' : '') + (r.fl.includes('s') ? ' sub' : ''));
         const ck = this.checked(r.t, name); const isChecked = ck === null ? r.fl.includes('c') : ck;
         const colour = r.ic && /^(app|file):/.test(r.ic);
@@ -473,7 +492,7 @@
     openSub(it, panel, level) {
       const key = `${panel.dataset.name} > ${it.dataset.a}`, items = (M.subs[this.app] || {})[key] || M.subs.ctx[key];
       if (!items || !it.classList.contains('hl')) return;
-      const s = this.buildMenu(items, it.dataset.a); s.parentRow = it; this.desk.append(s);
+      const s = this.buildMenu(items, it.dataset.a); if (!s) return; s.parentRow = it; this.desk.append(s);
       const pr = this.rectOf(panel), ir = this.rectOf(it);
       let x = pr.x + pr.w - 5; if (x + s.offsetWidth > this.W) x = pr.x - s.offsetWidth + 5;
       s.style.left = x + 'px'; s.style.top = Math.min(ir.y - 5.5, this.H - s.offsetHeight - 5) + 'px';
@@ -616,12 +635,9 @@
               if (!moved) { moved = true; this.anim = 0; }
               if (this.tile) { const t = this.tile; this.tile = null; off.x = Math.min(t.w - 100, Math.max(100, off.x / this.f.w * t.w)); this.put({ ...this.f, w: t.w, h: t.h }); }
               this.put(this.clampTo({ ...this.f, x: Math.round(q.x - off.x), y: Math.round(q.y - off.y) }));
-              this.tilePreview(this.tileZone(q));
             },
-            cancel: () => this.tilePreview(null),
             up: (ev) => {
-              const q = this.pt(ev), z = moved && this.tileZone(q); this.tilePreview(null);
-              if (z) { if (z === 'Fill') this.fillTile(); else this.tileTo(z); return; }
+              const q = this.pt(ev);
               if (second && Math.hypot(q.x - p.x, q.y - p.y) <= 4 / this.k && !ev.altKey && !ev.shiftKey && !ev.metaKey && !ev.ctrlKey) {
                 if (this.mode === 'macos') this.fillTile(); else this.fully();
               }
@@ -657,7 +673,9 @@
             const t2 = under(ev); if (!t2 || t2.closest('.tile') !== tile) return;
             const n = tile.dataset.t;
             if (n === 'Preview') {
+              if (!this.running) { this.open(); return; }
               if (this.state === 'mini') return this.restore();
+              if (this.state === 'closed') { this.open(); return; }
               if (this.state === 'hidden') this.state = 'open';
               this.focus('Preview'); this.paint(); return;
             }
@@ -690,6 +708,7 @@
       D.addEventListener('pointerup', end); D.addEventListener('pointercancel', end);
       D.addEventListener('dblclick', (e) => e.preventDefault());
       D.addEventListener('contextmenu', (e) => e.preventDefault());   // the browser's own menu never opens over the Mac (a double tap never zooms the page: above)
+      D.addEventListener('wheel', (e) => { if (this.menu) e.preventDefault(); }, { passive: false });
       addEventListener('keydown', (e) => { if (this.asleep() && this.root.contains(document.activeElement)) { this.wake(); e.preventDefault(); return; } if (e.key === 'Escape') { clearTimeout(this.holdTimer); if (this.ncOn) this.ncClose(); else if (this.menu) this.closeMenu(); else if (this.state === 'full') this.fullScreen(); } });
       document.addEventListener('pointerdown', (e) => { if (this.menu && !this.root.contains(e.target)) this.closeMenu(); });
     }
@@ -699,15 +718,17 @@
       this.icon.style.left = 1662.75 - 121.5 * i - 56 + 'px'; this.icon.style.top = 36 + 138 * j + 'px';
     }
     context(tg, p) {
+      if (tg.closest('.menu')) return;
       this.closeMenu(true); clearTimeout(this.holdTimer); this.hideTip(); this.tipFor = undefined;
       let kind = 'desk';
-      if (tg.closest('.menu,.mt')) return;
+      if (tg.closest('.mt')) return;
       if (tg.closest('.icon')) { kind = 'file'; this.icon.classList.add('sel'); }
       else if (tg.closest('.tile')) { if (tg.closest('.tile').dataset.t !== 'Preview') return; kind = 'dock'; }
       else if (tg.closest('.win')) return;   // Preview's own menus over its picture are not drawn (unmeasured)
       else this.icon.classList.remove('sel');
       if (kind !== 'dock') this.focus('Finder');
-      const m = this.menu = this.buildMenu(M.ctx[kind], kind); this.menuIx = 'ctx'; this.desk.append(m);
+      const m = this.buildMenu(M.ctx[kind], kind); if (!m) return;
+      this.menu = m; this.menuIx = 'ctx'; this.desk.append(m);
       if (kind === 'dock') {   // above the icon, a pointer at its foot aimed at the icon
         const r = this.rectOf(this.dock.querySelector('[data-t="Preview"] img'));
         m.style.left = Math.max(5, r.x + r.w / 2 - m.offsetWidth / 2) + 'px'; m.style.top = DOCK_TOP - 12 - 9 - m.offsetHeight + 'px';
@@ -728,11 +749,10 @@
     wake() { this.night.classList.remove('on'); }
     button(b) { if (b === 'close') this.close(); else if (b === 'mini') this.minimize(); else this.fullScreen(); }
   }
-  // What Fully's scene performs (act() below); every other item of its measured menus is dimmed.
-  Mac.DOES = new Set(['Close Window', 'Close All', 'Minimize', 'Zoom', 'Fill', 'Center', 'Return to Previous Size', 'Enter Full Screen',
+  // What Fully's scene performs (act() below); dead items are omitted from menus.
+  Mac.DOES = new Set(['Close Window', 'Close All', 'Minimize', 'Zoom', 'Fill', 'Center', 'Enter Full Screen',
     'Thumbnails', 'Hide Sidebar', 'Quit Preview', 'Hide Preview', 'Bring All to Front', 'Preview', 'Sleep', 'Open', 'Preview (default)',
-    'Show All Windows', 'Move to Trash', 'Undo Trash', 'Hide', 'Quit', 'Select All',
-    'Left', 'Right', 'Top', 'Bottom', 'Top Left', 'Top Right', 'Bottom Left', 'Bottom Right']);
+    'Show All Windows', 'Move to Trash', 'Undo Trash', 'Hide', 'Quit', 'Select All']);
   // Scenes other than Fully's Preview subclass Mac in a script of their own (window.MAC_SCENES[name] = (Mac, kit) => class)
   // and are picked by the block's data-scene. Started after every deferred script has run (DOMContentLoaded), so a
   // scene's file loaded after this one is already registered; without one, the block is Fully's as before.

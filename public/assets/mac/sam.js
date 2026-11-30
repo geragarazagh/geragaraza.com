@@ -108,20 +108,29 @@
       }
       paintDock() {
         const t = (name, img) => `<div class="tile" data-t="${name}"><img src="${img}" alt=""></div>`;
-        this.dock.innerHTML = t('Finder', BASE + 'a/finder.png') + t('Safari', BASE + 'a/sam/safari.png') +
-          (this.running.TextEdit ? t('TextEdit', BASE + 'a/sam/textedit.png') : '') + '<div class="dsep"></div>' + t('Trash', BASE + 'a/trash.png');
+        this.dock.innerHTML = t('Safari', BASE + 'a/sam/safari.png') +
+          (this.running.TextEdit ? t('TextEdit', BASE + 'a/sam/textedit.png') : '');
       }
       lights() { return `<div class="tls"><div class="tl r" data-b="close">${GLYPH.r}</div><div class="tl y" data-b="mini">${GLYPH.y}</div><div class="tl g" data-b="full">${GLYPH.g}</div></div>`; }
       // Safari's toolbar is its lights and the address field only (his word 2026-11-29 10:17: «кнопок вообще никаких может не
       // быть, просто строка»): none of the toolbar's buttons would do anything here.
       makeSafari() {
-        const w = { kind: 'Safari', app: 'Safari', f: { ...SAF }, title: 'Markdown - Wikipedia' };
+        const w = { kind: 'Safari', app: 'Safari', f: { ...SAF }, title: 'Markdown - Wikipedia', onStart: false };
         const e = w.el = el('div', 'win sam sw');
-        e.innerHTML = `<div class="pane"><div class="view"><div class="pgs"><div class="pg" style="width:${D.page.w}px;height:${D.page.h}px"><img src="${BASE + D.page.src}" alt="Wikipedia's article «Markdown» in Safari"></div></div></div>
+        e.innerHTML = `<div class="pane"><div class="view"><div class="pgs"><div class="pg" style="width:${D.page.w}px;height:${D.page.h}px"><img src="${BASE + D.page.src}" alt="Wikipedia's article «Markdown» in Safari"></div></div><div class="start" hidden><h2>Favorites</h2><div class="favs"><div class="fav" data-fav="wiki"><div class="fav-ic"><img src="${BASE}a/sam/favicon.png" alt=""></div><span>Markdown</span></div></div></div></div>
           <div class="tb">${this.lights()}<div class="fld"><div class="in"><img src="${BASE}a/sam/favicon.png" alt=""><span class="u">${D.url.replace(/^https:\/\//, '')}</span></div></div></div></div>`;
         this.desk.insertBefore(e, this.dock); w.view = e.querySelector('.view'); w.pgs = e.querySelector('.pgs'); w.pg = e.querySelector('.pg'); w.bar = e.querySelector('.tb');
-        w.fld = e.querySelector('.fld');
+        w.fld = e.querySelector('.fld'); w.start = e.querySelector('.start'); w.urlEl = e.querySelector('.fld .u');
         this.wins.push(w); this.place(w); return w;
+      }
+      setSafariStart(on) {
+        const w = this.safari; w.onStart = !!on;
+        w.el.classList.toggle('on-start', w.onStart);
+        w.start.hidden = !w.onStart; w.pgs.hidden = w.onStart;
+        w.urlEl.textContent = w.onStart ? 'Search or enter website name' : D.url.replace(/^https:\/\//, '');
+        w.title = w.onStart ? 'Start Page' : 'Markdown - Wikipedia';
+        if (w.onStart) this.clearSel(); else w.view.scrollTop = 0;
+        this.paint();
       }
       makeTextEdit(file) {
         const n = this.wins.filter((x) => x.kind === 'TextEdit').length;
@@ -160,7 +169,8 @@
       frontWin() { const v = this.wins.filter((w) => !w.mini && !w.closed && !this.hidden[w.app]); return v[v.length - 1] || null; }
       raise(w) {
         const i = this.wins.indexOf(w); if (i >= 0) this.wins.splice(i, 1); this.wins.push(w);
-        this.desk.insertBefore(w.el, this.dock); this.hidden[w.app] = false; this.app = w.app; this.paint();
+        if (w.el.nextSibling !== this.dock) this.desk.insertBefore(w.el, this.dock);
+        this.hidden[w.app] = false; this.app = w.app; this.paint();
       }
       focusApp(app) {
         if (this.app === app) return; this.closeMenu(true); this.app = app;
@@ -168,6 +178,7 @@
         this.paint();
       }
       safariShown() { const w = this.safari; return !w.closed && !w.mini && !this.hidden.Safari; }
+      safariArticle() { return this.safariShown() && !this.safari.onStart; }
 
       // —— the page: hit-testing, selection ——
       hitLink(p) { return D.links.find((l) => p.x >= l[0] && p.x <= l[0] + l[2] && p.y >= l[1] && p.y <= l[1] + l[3]); }
@@ -345,7 +356,7 @@
       async quit(app) {
         for (const w of this.wins.filter((x) => x.app === app)) { w.closed = true; w.el.remove(); }
         this.wins = this.wins.filter((x) => x.app !== app);
-        if (app === 'Safari') this.clearSel();
+        if (app === 'Safari') { this.safari.onStart = true; this.clearSel(); }
         this.app = 'Finder'; this.running[app] = false; this.paint();
         if (app === 'TextEdit') {
           const t = this.dock.querySelector('[data-t="TextEdit"]');
@@ -357,7 +368,7 @@
       // A document's window goes back into its file's icon (engine's zoomWin, 0.17 s, measured); Safari's just goes.
       async closeWin(w) {
         if (!w || this.busy || w.closed) return;
-        if (w.kind === 'Safari') { w.closed = true; w.el.hidden = true; this.clearSel(); }
+        if (w.kind === 'Safari') { w.closed = true; w.onStart = true; w.el.hidden = true; this.clearSel(); }
         else {
           const ic = w.file && w.file.el && w.file.el.isConnected && !w.file.el.hidden ? w.file.el.querySelector('img') : null;
           if (ic && !w.full) { this.busy = true; await this.zoomWin(w.el, this.rectOf(ic), w.f, true); this.busy = false; }
@@ -369,7 +380,12 @@
         if (w.full) { this.mb.classList.remove('away'); this.dock.classList.remove('away'); }
         this.paint();
       }
-      reopenSafari() { const w = this.safari; if (w.closed) { w.closed = false; w.view.scrollTop = 0; w.el.hidden = false; } if (w.mini) return this.restore(w); this.raise(w); }
+      reopenSafari() {
+        const w = this.safari;
+        if (w.closed) { w.closed = false; w.el.hidden = false; this.setSafariStart(!!w.onStart); }
+        if (w.mini) return this.restore(w);
+        this.raise(w);
+      }
       // Minimize (Scale, into the app's tile, 0.21 s; engine's) and back.
       async minimize(w) {
         if (!w || this.busy || w.mini || w.full) return; this.busy = true;
@@ -452,9 +468,10 @@
           return false;
         }
         if (this.app === 'Safari') {
-          if (t === 'Close Window' || t === 'Reload Page') return !hasWin;
-          if (name === 'Edit' && t === 'Copy') return !this.sel || !this.safariShown();
-          if (name === 'Edit' && t === 'Select All') return !this.safariShown();
+          if (t === 'Close Window') return !hasWin;
+          if (t === 'Reload Page') return !this.safariArticle();
+          if (name === 'Edit' && t === 'Copy') return !this.sel || !this.safariArticle();
+          if (name === 'Edit' && t === 'Select All') return !this.safariArticle();
         }
         if (this.app === 'TextEdit' && name === 'Edit') {
           const ta = hasWin && front.ta; if (!ta) return true;
@@ -466,33 +483,28 @@
         return false;
       }
       checked(t, name) {
-        if (name === 'Window') { const front = this.frontWin(); if (t === 'Markdown - Wikipedia') return !!(front && front.kind === 'Safari'); const w = this.wins.find((x) => x.title === t); if (w) return w === front; }
+        if (name === 'Window') { const front = this.frontWin(); if (t === this.safari.title) return !!(front && front.kind === 'Safari'); const w = this.wins.find((x) => x.title === t); if (w) return w === front; }
         return null;
       }
       paintMenuBar() {
         // TextEdit's Window menu lists its documents (as Preview's lists its picture).
         if (M.TextEdit) { const wm = M.TextEdit.find((m) => m[0] === 'Window'); wm[1] = wm[1].slice(0, 6).concat(this.wins.filter((w) => w.kind === 'TextEdit').map((w) => w.title + '|||icon:macwindow')); }
-        const sw = M.Safari.find((m) => m[0] === 'Window'); sw[1] = sw[1].slice(0, 6).concat(this.safari && !this.safari.closed ? ['Markdown - Wikipedia|||icon:macwindow'] : []);
+        const sw = M.Safari.find((m) => m[0] === 'Window'); sw[1] = sw[1].slice(0, 6).concat(this.safari && !this.safari.closed ? [this.safari.title + '|||icon:macwindow'] : []);
         super.paintMenuBar();
       }
-      // Right-click menus open wherever a Mac opens one (his word 2026-11-29 12:38). The page's, the selection's and the
-      // link's hold only Safari's items that work here and the app's own (his word 10:17: «копируем только то, что касается
-      // нашего приложения… и то, что работает»); a right-click on a word selects it, as Safari does. TextEdit's text holds
-      // Cut, Copy and Paste. Finder's own menus (the file, the desktop) and the Dock's (Safari, TextEdit) are the measured
-      // ones of the engine (Fully's), every item that does nothing here dimmed. The Finder and Trash tiles' menus were never
-      // recorded, so those do not open.
       context(tg, p) {
+        if (tg.closest('.menu')) return;
         this.closeMenu(true); clearTimeout(this.holdTimer); this.hideTip(); this.tipFor = undefined;
-        if (tg.closest('.menu,.mt,.nc')) return;
+        if (tg.closest('.mt,.nc')) return;
         let items, kind;
         const sw = tg.closest('.sw'), ic = tg.closest('.icon'), tw = tg.closest('.tw'), tile = tg.closest('.tile');
         if (tile) {
           const app = tile.dataset.t; if (app !== 'Safari' && app !== 'TextEdit') return;
           this.dockApp = app; kind = 'dock';
           const ws = this.wins.filter((w) => w.app === app && !w.closed);
-          items = [...ws.map((w) => `${w.title}||`), ...(ws.length ? ['---'] : []), 'Options||s', '---', 'Show All Windows||', 'Hide||', 'Quit||'];
+          items = [...ws.map((w) => `${w.title}||`), ...(ws.length ? ['---'] : []), 'Show All Windows||', 'Hide||', 'Quit||'];
         } else if (sw) {
-          if (!tg.closest('.view')) return;
+          if (!tg.closest('.view') || this.safari.onStart) return;
           this.raise(this.safari); this.app = 'Safari';
           const q = this.pagePt(p), link = this.hitLink(q);
           if (link) { kind = 'link'; this.ctxLink = link; this.clearSel(); items = M.ctx.link; }
@@ -508,7 +520,8 @@
           const w = this.wins.find((x) => x.el === tw); if (w) this.raise(w);
           this.ctxTa = ta; kind = 'text'; items = ['Cut||', 'Copy||', 'Paste||'];
         } else { this.selectFile(null); this.focusApp('Finder'); kind = 'desk'; items = M.ctx.desk; }
-        const m = this.menu = this.buildMenu(items, kind); this.menuIx = 'ctx'; this.desk.append(m);
+        const m = this.buildMenu(items, kind); if (!m) return;
+        this.menu = m; this.menuIx = 'ctx'; this.desk.append(m);
         if (kind === 'dock') {   // above the tile, a pointer at its foot aimed at the icon (engine's)
           const r = this.rectOf(tile.querySelector('img')), top = this.rectOf(this.dock).y;
           m.style.left = Math.max(5, Math.min(r.x + r.w / 2 - m.offsetWidth / 2, this.W - m.offsetWidth - 5)) + 'px'; m.style.top = top - 12 - 9 - m.offsetHeight + 'px';
@@ -536,7 +549,7 @@
           case 'Cut': if (this.ctxTa) { this.taOn(this.ctxTa, 'cut'); this.ctxTa = null; } else if (tw) this.taCmd(tw, 'cut'); break;
           case 'Undo': if (tw) this.taCmd(tw, 'undo'); break;
           case 'Redo': if (tw) this.taCmd(tw, 'redo'); break;
-          case 'Select All': if (this.app === 'Finder') { for (const f of this.files) f.el.classList.toggle('sel', !f.gone); this.selFile_ = this.files.find((f) => !f.gone) || null; break; } if (tw) { tw.ta.focus(); tw.ta.select(); } else if (this.app === 'Safari' && this.safariShown()) this.selAll(); break;
+          case 'Select All': if (this.app === 'Finder') { for (const f of this.files) f.el.classList.toggle('sel', !f.gone); this.selFile_ = this.files.find((f) => !f.gone) || null; break; } if (tw) { tw.ta.focus(); tw.ta.select(); } else if (this.app === 'Safari' && this.safariArticle()) this.selAll(); break;
           case 'Open Link in New Tab': if (this.ctxLink) window.open(this.ctxLink[4], '_blank', 'noopener'); break;
           case 'Copy Link': if (this.ctxLink) this.copyText(this.ctxLink[4]); break;
           case 'Close Window': this.closeWin(this.safari.closed ? null : this.safari); break;
@@ -544,7 +557,7 @@
           case 'Minimize': if (front && front.app === this.app) this.minimize(front); break;
           case 'Zoom': case 'Fill': if (front && front.app === this.app) this.fill(front); break;
           case 'Bring All to Front': if (front) this.raise(front); break;
-          case 'Markdown - Wikipedia': this.reopenSafari(); break;
+          case 'Markdown - Wikipedia': case 'Start Page': this.reopenSafari(); break;
           case 'Hide Safari': case 'Hide TextEdit': this.hidden[this.app] = true; this.app = 'Finder'; this.paint(); break;
           case 'Quit Safari': this.quit('Safari'); break;
           case 'Quit TextEdit': this.quit('TextEdit'); break;
@@ -604,7 +617,7 @@
           // the window's edges (resize arrows), a hand on links, the I-beam over text (Safari's)
           const ez = this.menu ? null : this.edgeAtAny(p); this.setCursor(ez && ez.z);
           let cur = '';
-          if (!ez && e.target.closest('.sw .view') && !this.menu) { const q = this.pagePt(p); cur = this.hitLink(q) ? 'ptr' : this.hitWord(q) >= 0 ? 'ibeam' : ''; }
+          if (!ez && e.target.closest('.sw .view') && !this.menu && !this.safari.onStart) { const q = this.pagePt(p); cur = this.hitLink(q) ? 'ptr' : this.hitWord(q) >= 0 ? 'ibeam' : ''; }
           if (this.cur2 !== cur) { if (this.cur2) Dk.classList.remove(this.cur2); if (cur) Dk.classList.add(cur); this.cur2 = cur; }
           if (this.menu) {
             const mt = e.target.closest('.mt'); if (mt && this.menuIx !== 'ctx' && +mt.dataset.m !== this.menuIx) this.openMenu(+mt.dataset.m);
@@ -677,18 +690,18 @@
                   if (!moved && Math.hypot(q.x - p.x, q.y - p.y) < 1 / this.k) return; moved = true; w.anim = 0;
                   if (w.pre) { const pr = w.pre; w.pre = null; w.tiled = null; off.x = Math.min(pr.w - 100, Math.max(100, off.x / w.f.w * pr.w)); w.f = { ...w.f, w: pr.w, h: pr.h }; }
                   w.f = { ...w.f, x: Math.round(Math.max(-w.f.w + 80, Math.min(q.x - off.x, this.W - 80))), y: Math.round(Math.max(MB, Math.min(q.y - off.y, this.H - 80))) }; this.place(w);
-                  this.tilePreview(this.tileZone(q));
                 },
                 up: (ev) => {
-                  const q = this.pt(ev), z = moved && this.tileZone(q); this.tilePreview(null);
-                  if (z) { this.tileWin(w, z); return; }
+                  const q = this.pt(ev);
                   if (n >= 2 && !moved && Math.hypot(q.x - p.x, q.y - p.y) <= 4 / this.k) this.fill(w);
                 },
-                cancel: () => this.tilePreview(null),
               };
               capture(); return;
             }
             if (w.kind === 'Safari' && tg.closest('.view')) {
+              const fav = tg.closest('.fav');
+              if (fav) { count(null); this.setSafariStart(false); return; }
+              if (w.onStart) return;
               const q = this.pagePt(p), link = this.hitLink(q), n = count('page');
               if (e.pointerType === 'mouse') e.preventDefault();
               if (link && n === 1) {   // a link opens where a link opens: the real page, in a new tab of this browser
@@ -773,6 +786,7 @@
         Dk.addEventListener('pointerup', end); Dk.addEventListener('pointercancel', end);
         Dk.addEventListener('dblclick', (e) => { if (!e.target.closest('textarea')) e.preventDefault(); });
         Dk.addEventListener('contextmenu', (e) => e.preventDefault());
+        Dk.addEventListener('wheel', (e) => { if (this.menu) e.preventDefault(); }, { passive: false });
         Dk.addEventListener('input', (e) => { const w = winOf(e.target); if (w) w.edited = true; });
         const took = (e) => { const t = e.target; if (t && t.tagName === 'TEXTAREA' && t.selectionEnd > t.selectionStart) this.clip = t.value.slice(t.selectionStart, t.selectionEnd); };
         Dk.addEventListener('copy', took); Dk.addEventListener('cut', took);

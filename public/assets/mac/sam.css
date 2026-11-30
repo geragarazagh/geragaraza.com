@@ -56,7 +56,22 @@
   background:#1e1e1e;color:#fff;caret-color:#3478f6;font:21px/24.45px "Sam Mono",Menlo,monospace;letter-spacing:0;padding:0 10px;
   -webkit-user-select:text;user-select:text;white-space:pre-wrap;overflow-wrap:break-word;scrollbar-width:none;tab-size:8}
 .mac .tw textarea::-webkit-scrollbar{display:none}
-.mac .tw textarea::selection{background:rgba(52,120,246,.5)}
+.mac .tw textarea::selection{background:#3f638b}
+.mac .win.idle .tw textarea::selection{background:#464646}
+
+/* Safari Start Page (shown when Safari is closed and reopened from the Dock): macOS Dark Mode Favorites with one tile. */
+.mac .sw .start{position:absolute;inset:0;background:#1e1e1e;padding:64px 72px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px}
+.mac .sw .start[hidden]{display:none}
+.mac .sw .start h2{margin:0;font-size:20px;font-weight:700;letter-spacing:-.2px;color:#e5e5e7}
+.mac .sw .favs{display:flex;gap:20px}
+.mac .sw .fav{display:flex;flex-direction:column;align-items:center;gap:8px;width:82px;cursor:pointer;user-select:none;-webkit-user-select:none}
+.mac .sw .fav-ic{width:68px;height:68px;border-radius:14px;background:#2c2c2e;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.1),0 4px 12px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;transition:transform .12s ease,background .12s ease}
+.mac .sw .fav:hover .fav-ic{background:#363639;transform:scale(1.03)}
+.mac .sw .fav:active .fav-ic{transform:scale(.97)}
+.mac .sw .fav-ic img{width:38px;height:38px;border-radius:6px;-webkit-user-drag:none;pointer-events:none}
+.mac .sw .fav span{font-size:12px;font-weight:500;color:#d1d1d6;text-align:center;white-space:nowrap}
+.mac .sw.on-start .fld img{display:none}
+.mac .sw.on-start .fld .u{color:#8e8e93;font-weight:400}
 
 /* The saved file on the desktop: Finder's icon view draws a text file as its first page, 66 x 88 within the 112 cell
    (his Desktop, the file of 08:50); the engine's label under it. */
