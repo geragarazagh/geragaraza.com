@@ -1,0 +1,58 @@
+/* Grids, live: the status item, its menu and the grid layer. Geometry comes from grids-live.js (SPEC,
+   set here as --gl-* custom properties); colours and the glass are measured on idle_menu_open_no_hover_355.7.png and
+   the hover crops of rec-2026-12-01 (2 px = 1 pt), each value with its source. Opus 5.5, 2026-12-01. */
+@font-face{font-family:"Inter Mac";src:url(a/inter-mac.woff2) format("woff2");font-weight:100 900;font-display:block}
+[data-grids-live]{--gl-accent:#0079ff;--gl-text:rgba(255,255,255,.87);
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.gl-screen{position:absolute;inset:0;font-family:"Inter Mac",sans-serif;font-optical-sizing:auto;-webkit-font-smoothing:antialiased;
+  cursor:default;pointer-events:none}
+/* Layers as on the Mac: menu bar (25) under the menu (101) under Grids' window (screen saver, 1000), which takes no clicks. */
+.gl-item,.gl-menu{pointer-events:auto}
+.gl-grid{position:absolute;left:0;top:0;z-index:3;pointer-events:none}
+/* On a computer that is not a Mac the pointer over the block is the Mac's own arrow (a Mac shows its own). */
+.gl-foreign .gl-screen,.gl-foreign .gl-item,.gl-foreign .gl-menu{cursor:image-set(url(a/cur-arrow.png) 2x) 7 7,default}
+html.gl-modal,html.gl-modal *{cursor:default!important}
+html.gl-modal:has(.gl-foreign),html.gl-modal:has(.gl-foreign) *{cursor:image-set(url(a/cur-arrow.png) 2x) 7 7,default!important}
+
+/* The status item: the whole menu bar's height over the capsule takes the press; the capsule (white 14.5 %, rgb 37 over
+   black) shows only while its menu is open; the glyph rgb 239. */
+.gl-item{position:absolute;z-index:1;top:0;width:var(--gl-pill-w);height:calc(var(--gl-pill-top)*2 + var(--gl-pill-h));margin:0;padding:0;border:0;
+  background:none;color:#efefef;font:inherit;touch-action:none;outline:none;cursor:inherit}
+.gl-pill{position:absolute;left:0;top:var(--gl-pill-top);width:100%;height:var(--gl-pill-h);border-radius:calc(var(--gl-pill-h)/2);
+  background:rgba(255,255,255,.145);opacity:0}
+.gl-open .gl-pill{opacity:1}
+.gl-glyph{position:absolute;left:var(--gl-glyph-x);top:var(--gl-glyph-y);width:18px;height:14px;fill:currentColor}
+/* Keyboard focus only (never after a press): a ring in the accent colour round the capsule's place, the capsule itself stays
+   the menu's. */
+.gl-item:focus-visible::after{content:"";position:absolute;left:0;top:var(--gl-pill-top);width:100%;height:var(--gl-pill-h);
+  border-radius:calc(var(--gl-pill-h)/2);box-shadow:0 0 0 3px rgba(0,121,255,.6);pointer-events:none}
+
+/* The menu: glass of grey 33 at the top to 30.5 at the bottom over black (taking 22 % of a blurred backdrop where there is
+   one), a rim of two device pixels bright at the top and bottom, faint on the sides, a glow 8 pt deep inside it; corners 12; no shadow (none visible over black). */
+.gl-menu{position:absolute;z-index:2;top:var(--gl-top);box-sizing:border-box;padding:var(--gl-pad-t) 0 var(--gl-pad-b);border-radius:12px;
+  background:
+    linear-gradient(rgba(255,255,255,0) 0,rgba(255,255,255,.063) 1px,rgba(255,255,255,.045) 1.5px,rgba(255,255,255,.04) 2px,rgba(255,255,255,.032) 2.5px,
+      rgba(255,255,255,.023) 3px,rgba(255,255,255,.018) 4px,rgba(255,255,255,.014) 5px,rgba(255,255,255,.009) 6px,rgba(255,255,255,0) 8px,
+      rgba(255,255,255,0) calc(100% - 8px),rgba(255,255,255,.009) calc(100% - 5px),rgba(255,255,255,.013) calc(100% - 4.5px),rgba(255,255,255,.018) calc(100% - 3.5px),
+      rgba(255,255,255,.022) calc(100% - 2.5px),rgba(255,255,255,.03) calc(100% - 2px),rgba(255,255,255,.045) calc(100% - 1.5px),rgba(255,255,255,.054) calc(100% - 1px),rgba(255,255,255,0) 100%),
+    linear-gradient(rgba(42,42,42,.78),rgba(39,39,39,.78));
+  /* The rim: two device pixels at the top (94, 70 over 33) and bottom (93, 66), a faint one along the sides (42-45). */
+  box-shadow:inset 0 .5px rgba(255,255,255,.17),inset 0 1px rgba(255,255,255,.12),inset 0 -.5px rgba(255,255,255,.17),inset 0 -1px rgba(255,255,255,.11),
+    inset 1px 0 rgba(255,255,255,.045),inset -1px 0 rgba(255,255,255,.045);
+  -webkit-backdrop-filter:blur(40px) saturate(1.5);backdrop-filter:blur(40px) saturate(1.5);
+  font-size:13px;line-height:var(--gl-row);letter-spacing:var(--gl-ls,-.05px);color:var(--gl-text);touch-action:none;outline:none}
+.gl-menu[hidden]{display:none}
+.gl-row{position:relative;height:var(--gl-row);margin:0 var(--gl-hl-inset);border-radius:var(--gl-hl-r);white-space:nowrap}
+.gl-row.gl-hl{background:var(--gl-accent);color:#fff}
+.gl-t{position:absolute;left:calc(16px - var(--gl-hl-inset));top:var(--gl-ty,0px)}
+.gl-has-check .gl-t{left:calc(30px - var(--gl-hl-inset))}
+.gl-check{position:absolute;left:calc(var(--gl-ck-x) - var(--gl-hl-inset));top:var(--gl-ck-y);width:13px;height:11px;display:none}
+.gl-checked .gl-check{display:block}
+/* Separators: 11 tall, a 1 pt line of grey 64 on the glass (white 14 %), 16 in from each side. */
+.gl-sep{position:relative;height:var(--gl-sep)}
+.gl-sep::before{content:"";position:absolute;left:16px;right:16px;top:var(--gl-sep-line);height:1px;background:rgba(255,255,255,.14)}
+
+/* The browser window is the screen: the item at its top right, the grid over all of it. */
+[data-grids-live] .gl-screen{position:fixed;z-index:100}
+/* The item and its menu, 2x as one picture (his word 2026-12-01): laid out in the Mac's pt, scaled from the top left. */
+.gl-ui{position:absolute;z-index:1;left:0;top:0;transform-origin:0 0;pointer-events:none}
