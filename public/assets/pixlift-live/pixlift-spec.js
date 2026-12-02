@@ -44,11 +44,9 @@ window.PIXLIFT_SPEC = {
   // pen and the baselines then fall where SF's do: +13 px, +19 px from the centre edge).
   read: {
     size: 9.2, weight: 500,                            // fit (Chromium best 9.1/500, WebKit 9.2/550; 9.2/500 best of both)
-    // set k times larger and drawn at 1/k: a browser's minimum font size must not touch it (his Safari has «Never use
-    // font sizes smaller than 12», WebKitMinimumFontSize 12: in his recording of the published block, 2026-12-02,
-    // rec-2026-12-02-site/spec.md, the 9.2 px readout came out at 12 px; settings go up to 24); opsz kept at Inter's 14,
-    // what 9.2 px gives (optical sizing at the larger size would pick other glyph shapes)
-    k: 4, opsz: 14,
+    // drawn by fillText into the crosshair's canvas at this size in pt (the canvas scaled to device px), so no browser
+    // minimum font size reaches it (his Safari's «Never use font sizes smaller than 12» raised the round-2 HTML text to
+    // 12 px: rec-2026-12-02-site/spec.md §2) and Inter's opsz is what 9.2 px gives
     color: '#000',                                     // rec §2: black a 1
     shadow: { dx: 1, dy: 1, a: 0.65 },                 // rec §2: white a 0.65, +1 pt right and down, unblurred
     penX: 6.5,                                         // rec §2: right side, pen x from the centre edge (ink +14 px)

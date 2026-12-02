@@ -65,6 +65,11 @@
     return out;
   }
 
+  // The canvas round the point that carries the crosshair and the readout, in pt: VIEW.ox, VIEW.oy from its corner to the
+  // point's own pt square; wide and tall enough for the crosshair (25 pt) and a 4-digit readout in any quadrant with its
+  // shadow (up to ~31 pt each side, ~21 pt above and below); whole pt so the crosshair lands on whole device px at 2x, 3x
+  const VIEW = { w: 96, h: 56, ox: 36, oy: 28 };
+
   class Block {
     constructor(root) {
       this.root = root;
@@ -75,9 +80,7 @@
       const st = root.style;
       st.setProperty('--pl-fill', `rgba(${sel.fill.join(',')})`);
       st.setProperty('--pl-line', `${sel.line}px`); st.setProperty('--pl-line-color', sel.lineColor);
-      st.setProperty('--pl-read-size', `${R.size * R.k}px`); st.setProperty('--pl-read-opsz', String(R.opsz)); st.setProperty('--pl-read-weight', String(R.weight)); st.setProperty('--pl-read-color', R.color);
-      st.setProperty('--pl-read-shadow', `${R.shadow.dx * R.k}px ${R.shadow.dy * R.k}px 0 rgba(255,255,255,${R.shadow.a})`);
-      st.setProperty('--pl-cross', `${S.cross.size}px`);
+      st.setProperty('--pl-view-w', `${VIEW.w}px`); st.setProperty('--pl-view-h', `${VIEW.h}px`);
 
       this.box = el('div', 'pl-box', root);
       const p = this.plate = el('div', 'pl-plate', this.box);
@@ -89,14 +92,12 @@
       img.src = url(S.plate.src);
       this.ready = img.decode ? img.decode().catch(() => {}) : Promise.resolve();
       this.sel = el('div', 'pl-sel', p); this.sel.hidden = true;
-      this.read = el('div', 'pl-read', p); this.read.hidden = true;
-      this.l1 = el('div', '', this.read); this.l2 = el('div', '', this.read);
-      this.cross = el('canvas', 'pl-crosshair', p); this.cross.hidden = true; this.cross.setAttribute('aria-hidden', 'true');
-      // a line's baseline below its box's top (Inter's line box at line-height 0): measured when the readout is first
-      // shown and again after any font load, so it is Inter's, not a fallback's (measured at start it was the fallback's
-      // in 1 of 6 WebKit loads: the readout then sat 3.2 pt low)
-      this.baseOff = null;
-      if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { this.baseOff = null; });
+      // the crosshair and the readout: one canvas round the point, drawn in the pointer's handler (fillText is not
+      // subject to a browser's minimum font size: his Safari's is 12 px)
+      this.view = el('canvas', 'pl-view', p); this.view.hidden = true; this.view.setAttribute('aria-hidden', 'true');
+      this.vg = this.view.getContext('2d');
+      this.crossBmp = document.createElement('canvas');
+      this.vs = null;   // what the canvas shows now: {cross, read, readAt, left, base} (pt), for the checks
       // string widths for the edge flip, off the DOM (no layout per move)
       this.meter = document.createElement('canvas').getContext('2d');
       this.meter.font = `${R.weight} ${R.size}px "Inter Pixlift"`;
@@ -105,25 +106,18 @@
       this.bind();
     }
 
-    // the baseline's offset in the readout's own k-times space, on an untransformed hidden copy beside the plate
-    measureBase() {
-      const m = el('div', 'pl-read', this.box); m.style.visibility = 'hidden';
-      const l = el('div', '', m); l.textContent = '0'; l.style.top = '0px';
-      const probe = el('span', 'pl-probe', l);
-      const v = probe.getBoundingClientRect().top - l.getBoundingClientRect().top;
-      m.remove(); return v;
-    }
-
     width(s) { let w = this.widths.get(s); if (w == null) { w = this.meter.measureText(s).width; this.widths.set(s, w); } return w; }
 
     // The crosshair at the device px it lands on: DPR x the block's scale per pt. Drawn again when either changes (page
     // zoom, another screen, another column width).
     drawCross() {
-      const dpr = window.devicePixelRatio || 1, k = dpr * this.z, c = this.cross, n = Math.round(S.cross.size * k);
+      const dpr = window.devicePixelRatio || 1, k = dpr * this.z, c = this.crossBmp, n = Math.round(S.cross.size * k);
       if (k === this.k) return;
-      if (c.width !== n) { c.width = n; c.height = n; }
+      c.width = n; c.height = n;
       c.getContext('2d').putImageData(crossPixels(n / S.cross.size), 0, 0);
+      this.view.width = Math.round(VIEW.w * k); this.view.height = Math.round(VIEW.h * k);
       this.k = k;
+      if (this.vs && !this.view.hidden) this.paint(...this.vs.args);
       if (window.matchMedia && this.dpr !== dpr) {
         this.dpr = dpr;
         const mq = window.matchMedia(`(resolution: ${dpr}dppx)`);
@@ -210,7 +204,7 @@
         if (this.drag) { e.preventDefault(); this.cancel(); }
         this.away();
       }, true);
-      const moved = () => { this.origin = null; if (this.client && !this.drag && !this.off && this.client[2] !== 'touch' && !this.cross.hidden) this.hover(this.client[0], this.client[1]); };
+      const moved = () => { this.origin = null; if (this.client && !this.drag && !this.off && this.client[2] !== 'touch' && !this.view.hidden) this.hover(this.client[0], this.client[1]); };
       window.addEventListener('scroll', moved, { passive: true });
       window.addEventListener('resize', () => { if (this.drag) this.cancel(); this.fit(); this.unhover(); });
       // the page's own layout can still settle after this runs (WebKit once ran it before site.css applied): fit again then
@@ -221,39 +215,41 @@
     // the outline's box in pt: inclusive (rec §3), anchor's and pointer's points both inside
     rect(d) { return [Math.min(d.a[0], d.b[0]), Math.min(d.a[1], d.b[1]), Math.abs(d.b[0] - d.a[0]) + 1, Math.abs(d.b[1] - d.a[1]) + 1]; }
 
-    // the crosshair on the point (its centre square IS the point: rec §1), whole CSS px
-    crossAt(x, y) {
-      this.cross.hidden = false;
-      this.cross.style.transform = `translate(${x - S.cross.hot}px,${y - S.cross.hot}px)`;
-    }
-
-    // the readout's two lines beside the point, in the quadrant away from the anchor (rec §2)
-    readout(x, y, t1, t2, right, below) {
-      const R = S.read;
-      if (this.l1.textContent !== t1) this.l1.textContent = t1;
-      if (this.l2.textContent !== t2) this.l2.textContent = t2;
+    // The crosshair on the point (its centre square IS the point: rec §1) and the readout's two lines beside it, in the
+    // quadrant away from the anchor (rec §2), into the one canvas at the point; the canvas moves by whole pt (transform),
+    // its pixels are DPR x scale per pt. cross false: the readout alone (a finger).
+    paint(x, y, cross, t1, t2, right, below) {
+      const R = S.read, k = this.k, g = this.vg, c = this.view;
       const wd = Math.max(this.width(t1), this.width(t2)), cx = x + 0.5, cy = y + 0.5;   // the centre edge
       const penR = cx + R.penX, endL = cx + R.inkR + R.rsb * R.size;   // left side: the advance's end, so the ink ends at inkR
       if (right && penR + wd > this.w) right = false; else if (!right && endL - wd < 0) right = true;   // unmeasured: edges
       const asc = R.size, desc = R.size * 0.3;   // enough of a line's height to keep it on the plate
       if (below && cy + R.below[1] + desc > this.h) below = false; else if (!below && cy + R.above[0] - asc < 0) below = true;
       const [b1, b2] = below ? R.below : R.above;
-      if (this.baseOff == null) this.baseOff = this.measureBase();
-      this.l1.style.top = (b1 * R.k - this.baseOff) + 'px'; this.l2.style.top = (b2 * R.k - this.baseOff) + 'px';
-      this.read.style.transform = `translate(${right ? penR : endL}px,${cy}px) scale(${1 / R.k})`;
-      if (this.read.classList.contains('pl-left') === right) this.read.classList.toggle('pl-left', !right);
-      this.read.hidden = false;
+      c.style.transform = `translate(${x - VIEW.ox}px,${y - VIEW.oy}px)`;
+      g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height);
+      if (cross) g.drawImage(this.crossBmp, Math.round((VIEW.ox - S.cross.hot) * k), Math.round((VIEW.oy - S.cross.hot) * k));
+      // the text at its own 9.2 px in pt units, the canvas scaled to device px (so Inter's opsz is what 9.2 px gives)
+      g.setTransform(k, 0, 0, k, 0, 0);
+      g.font = `${R.weight} ${R.size}px "Inter Pixlift"`; g.textBaseline = 'alphabetic'; g.textAlign = right ? 'left' : 'right';
+      const ax = (right ? penR : endL) - x + VIEW.ox, ay = VIEW.oy + 0.5;   // the pen (right) or the advance's end (left)
+      g.fillStyle = `rgba(255,255,255,${R.shadow.a})`;   // the shadow: the same glyphs +1 pt right and down, under the text
+      g.fillText(t1, ax + R.shadow.dx, ay + b1 + R.shadow.dy); g.fillText(t2, ax + R.shadow.dx, ay + b2 + R.shadow.dy);
+      g.fillStyle = R.color; g.fillText(t1, ax, ay + b1); g.fillText(t2, ax, ay + b2);
+      c.hidden = false;
+      this.vs = { cross: cross ? [x - S.cross.hot, y - S.cross.hot] : null, read: [t1, t2], readAt: [right ? penR : endL, cy], left: !right, base: [b1, b2],
+        args: [x, y, cross, t1, t2, right, below] };
     }
+    clearView() { this.view.hidden = true; this.vs = null; }
 
     // before a press: the pointer's point, counted from the plate's corner (rec §2: from the screen's), right and below
     hover(cx, cy) {
       const q = this.pt(cx, cy);
       if (!q) { this.unhover(); return; }
       this.hoverAt = q;
-      this.crossAt(q[0], q[1]);
-      this.readout(q[0], q[1], String(q[0]), String(q[1]), true, true);
+      this.paint(q[0], q[1], true, String(q[0]), String(q[1]), true, true);
     }
-    unhover() { this.hoverAt = null; this.cross.hidden = true; if (!this.drag) this.read.hidden = true; }
+    unhover() { this.hoverAt = null; this.clearView(); }
 
     // The mode ends (Esc, a capture): the drawn crosshair and the readout go in this handler, the system arrow shows over
     // the plate (.pl-away), presses do nothing; S.away ms later it is back by itself, the crosshair at the pointer in
@@ -279,16 +275,15 @@
     // the drag's state, all three parts at once
     show(b) {
       const d = this.drag;
-      if (!d.touch) this.crossAt(b[0], b[1]);
-      if (!d.moved) { this.sel.hidden = true; this.readout(b[0], b[1], String(b[0]), String(b[1]), true, true); return; }
+      if (!d.moved) { this.sel.hidden = true; this.paint(b[0], b[1], !d.touch, String(b[0]), String(b[1]), true, true); return; }
       const [x, y, w, h] = this.rect(d), s = this.sel.style;
       s.left = x + 'px'; s.top = y + 'px'; s.width = w + 'px'; s.height = h + 'px';
       this.sel.hidden = false;
-      this.readout(b[0], b[1], String(w), String(h), b[0] >= d.a[0], b[1] >= d.a[1]);
+      this.paint(b[0], b[1], !d.touch, String(w), String(h), b[0] >= d.a[0], b[1] >= d.a[1]);
     }
 
     end() {
-      this.drag = null; this.sel.hidden = true; this.read.hidden = true;
+      this.drag = null; this.sel.hidden = true; this.clearView();
       document.documentElement.classList.remove('pl-dragging');
     }
     cancel() {
