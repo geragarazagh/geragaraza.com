@@ -219,7 +219,8 @@
       this.win = el('div', 'sl-win', this.box);
       this.win.setAttribute('role', 'application'); this.win.setAttribute('aria-label', 'STT');
       px(this.win, { width: this.W, height: this.H, borderRadius: SPEC.radius, fontWeight: SPEC.weight.body });
-      this.fit(); new ResizeObserver(() => this.fit()).observe(document.documentElement);
+      // next frame: fit() changes the block's height, which the observed page would report again in the same frame
+      this.fit(); new ResizeObserver(() => { cancelAnimationFrame(this.fitRaf); this.fitRaf = requestAnimationFrame(() => this.fit()); }).observe(document.documentElement);
       // the first press in the window makes it the key window (AppKit: the played part of the slider in the accent)
       this.win.addEventListener('pointerdown', () => { if (!this.key) { this.key = true; this.win.classList.add('sl-key'); } }, true);
       this.bindGlobal();

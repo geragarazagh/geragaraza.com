@@ -877,7 +877,8 @@
       });
       document.addEventListener('keydown', (e) => this.onKey(e), true);
       document.addEventListener('keyup', (e) => this.trackMods(e), true);
-      new ResizeObserver(() => this.fit()).observe(document.documentElement);
+      // next frame: fit() changes the block's height, which the observed page would report again in the same frame
+      new ResizeObserver(() => { cancelAnimationFrame(this.fitRaf); this.fitRaf = requestAnimationFrame(() => this.fit()); }).observe(document.documentElement);
       this.list.addEventListener('scroll', () => { if (this.digits) this.paintSelection(); });
       // the share and copy payloads' bytes, kept once fetched
       const done = (src) => this.blob(src).then((b) => { this.blobs.get(src).done = b; }).catch(() => {});
