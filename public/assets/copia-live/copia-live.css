@@ -1,0 +1,81 @@
+/* Copia, live: Copia's history panel, its preview and its item menu. Every number is in copia-spec.js with its source;
+   this file only carries what does not move and reads the colours from it (--cl-*). Opus 5.5, 2026-12-02. */
+@font-face{font-family:"Inter Copia";src:url(a/inter-copia.woff2) format("woff2");font-weight:100 900;font-display:block}
+/* Below the width the panel needs (640 + the page's 16 px gutters) the block is not shown at all, as STT's: a Mac's
+   panel is not re-laid out or shrunk for a phone. */
+@media (max-width:671.98px){[data-copia-live]{display:none}}
+[data-copia-live]{position:relative;margin:calc(var(--f,32px)*.9) 0 0;-webkit-user-select:none;user-select:none;
+  -webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.cl-box{position:relative}
+.cl-desk{position:absolute;left:0;top:0;cursor:default}
+.cl-desk,.cl-desk *{box-sizing:border-box}
+.cl-desk{font-family:"Inter Copia",sans-serif;font-optical-sizing:auto;-webkit-font-smoothing:antialiased;font-kerning:normal}
+.cl-foreign .cl-desk,.cl-foreign .cl-desk *{cursor:image-set(url(a/cur-arrow.png) 2x) 7 7,default}
+.cl-foreign .cl-desk input,.cl-foreign .cl-desk [contenteditable="true"],.cl-foreign .cl-desk [contenteditable="plaintext-only"]{cursor:image-set(url(a/cur-ibeam.png) 2x) 12 11,text}
+.cl-desk input,.cl-desk [contenteditable="true"],.cl-desk [contenteditable="plaintext-only"]{cursor:text}
+
+/* The panel: Liquid Glass over the black desktop as his recording shows it (rec §1): a flat body of 31, a 0.5 pt line
+   of 87 along the top and bottom, the sides 34. No outer shadow: invisible over black. The preview: its own glass over
+   the panel, the rows a blur under it, a dark 1 px outline (rec §2); the blur's radius unmeasured. */
+.cl-panel,.cl-preview{position:absolute;overflow:hidden;width:640px;border-radius:20px;background:var(--cl-glass);color:var(--cl-label);
+  box-shadow:inset 0 .5px var(--cl-rim-hi),inset 0 -.5px var(--cl-rim-hi),inset .5px 0 var(--cl-rim-side),inset -.5px 0 var(--cl-rim-side);
+  touch-action:manipulation;isolation:isolate;outline:none}
+.cl-preview{z-index:5;transform-origin:0 0;background:var(--cl-pv-glass);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
+  box-shadow:0 0 0 1px var(--cl-pv-outline),inset 0 .5px var(--cl-rim-hi),inset 0 -.5px var(--cl-rim-hi)}
+.cl-t{position:absolute;white-space:pre;overflow:hidden;text-overflow:ellipsis}
+.cl-sep{position:absolute;left:0;right:0;height:1px;background:var(--cl-sep)}
+.cl-sym{position:absolute;overflow:visible;fill:currentColor}
+.cl-field input{position:absolute;margin:0;padding:0;border:0;background:none;outline:none;color:var(--cl-label);font:inherit;
+  -webkit-appearance:none;appearance:none;caret-color:var(--cl-caret);-webkit-user-select:text;user-select:text}
+.cl-field input::placeholder{color:var(--cl-tertiary);opacity:1}
+.cl-field input::selection,.cl-pv-text ::selection,.cl-pv-text::selection{background:var(--cl-text-sel)}
+.cl-token{position:absolute;border-radius:7px;background:rgba(255,255,255,.1);color:var(--cl-label)}
+.cl-list{position:absolute;left:0;right:0;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain}
+.cl-list::-webkit-scrollbar{display:none}
+.cl-rows{position:relative}
+.cl-row{position:absolute;left:0;right:0}
+.cl-pill{position:absolute;left:8px;right:8px;top:0;bottom:0;border-radius:8px}
+.cl-row.cl-on .cl-pill{background:var(--cl-unfocused)}
+.cl-focus .cl-row.cl-on .cl-pill,.cl-row.cl-hl .cl-pill{background:var(--cl-accent-sel)}
+.cl-row img{position:absolute}
+.cl-thumb{object-fit:fill;box-shadow:0 0 0 .5px rgba(255,255,255,.15)}
+.cl-meta{color:var(--cl-meta)}
+.cl-head{color:var(--cl-head)}
+.cl-focus .cl-row.cl-on .cl-title,.cl-focus .cl-row.cl-on .cl-num,.cl-row.cl-hl .cl-title{color:#fff}
+.cl-focus .cl-row.cl-on .cl-meta{color:var(--cl-meta-sel)}
+.cl-num{text-align:right;font-variant-numeric:tabular-nums}
+.cl-num.cl-key{color:var(--cl-secondary)}
+.cl-kind .cl-sym{color:var(--cl-secondary)}
+.cl-row.cl-hl .cl-sym{color:#fff}
+.cl-swatch{position:absolute;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5)}
+.cl-foot{position:absolute;left:0;right:0;height:37px}
+.cl-facts{left:20px;right:20px;text-align:center;font-variant-numeric:tabular-nums;color:var(--cl-secondary)}
+.cl-facts b{font-weight:var(--cl-w-semi);color:var(--cl-facts-head)}
+.cl-facts.cl-note{color:var(--cl-note)}
+
+/* The preview's content */
+.cl-pv-body{position:absolute;inset:0}
+.cl-pv-text{position:absolute;left:0;right:0;top:0;overflow:hidden auto;outline:none;white-space:pre-wrap;overflow-wrap:break-word;
+  color:var(--cl-pv-text);caret-color:var(--cl-caret);scrollbar-width:none;-webkit-user-select:text;user-select:text}
+.cl-pv-text::-webkit-scrollbar{display:none}
+.cl-pv-text a{color:var(--cl-link);text-decoration:underline}
+.cl-pv-img{position:absolute}
+.cl-pv-pages{position:absolute;overflow:hidden auto;scrollbar-width:none;padding:12px;display:flex;flex-direction:column;gap:12px}
+.cl-pv-pages::-webkit-scrollbar{display:none}
+.cl-pv-pages img{width:100%;height:auto;display:block}
+.cl-pv-foot{position:absolute;left:0;right:0;bottom:0}
+.cl-pv-facts{color:var(--cl-pv-facts);font-variant-numeric:tabular-nums}
+.cl-pv-revert{position:absolute;padding:0;border:0;border-radius:6px;background:var(--cl-revert-bg);text-align:center;
+  color:var(--cl-revert-text);font:inherit;font-size:11px;-webkit-appearance:none;appearance:none;outline:none}   /* corner, text size: unmeasured (src: small rounded) */
+.cl-pv-revert[hidden]{display:none}
+
+/* The item menu: NSMenu's glass (rec §3): translucent (0.42 of what is behind + 33), a 1 px dark line outside, a
+   lit top edge; the blur's radius unmeasured */
+.cl-menu{position:absolute;z-index:10;background:var(--cl-menu-bg);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
+  box-shadow:0 0 0 1px var(--cl-menu-outline),inset 0 .5px rgba(255,255,255,.2)}
+.cl-mi{position:absolute;color:var(--cl-menu-text)}
+.cl-mi.cl-hl{background:var(--cl-menu-hl);color:#fff}
+.cl-mi.cl-off{color:var(--cl-menu-off)}
+.cl-mi-k{color:var(--cl-menu-key)}
+.cl-mi.cl-hl .cl-mi-k{color:rgba(255,255,255,.85)}
+.cl-menu-sep{position:absolute;height:1px;background:var(--cl-menu-sep)}
