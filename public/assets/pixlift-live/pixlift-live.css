@@ -6,15 +6,17 @@
 .pl-box{position:relative}
 /* The plate is the screen: a finger drag on it is the function, so only it stops the page's own panning. The hardware
    cursor is hidden over it: the page draws Apple's crosshair in the same handler as the readout and the selection. */
-.pl-plate{position:absolute;left:0;top:0;overflow:hidden;background:#000;touch-action:none;cursor:none}
+.pl-plate{position:absolute;left:0;top:0;overflow:hidden;background:#000;touch-action:none;cursor:none;transform-origin:0 0}
+.pl-plate.pl-away{cursor:default}   /* the mode is away (Esc, a capture): the system arrow over the plate */
 html.pl-dragging,html.pl-dragging *{cursor:none!important}   /* mid-drag the pointer may leave the plate: no arrow there */
-.pl-plate img{position:absolute;max-width:none;display:block;pointer-events:none;-webkit-user-drag:none}
+.pl-plate img{position:absolute;left:0;top:0;max-width:none;display:block;pointer-events:none;-webkit-user-drag:none}
 /* The selection: fill, then the 1 pt white line on its outermost points (an inset shadow, so a 1 pt drag is a line) */
 .pl-sel{position:absolute;pointer-events:none;background:var(--pl-fill);box-shadow:inset 0 0 0 var(--pl-line) var(--pl-line-color)}
 /* The readout: a zero-width anchor; lines start at it (right side) or end at it (left side) */
 .pl-read{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;color:var(--pl-read-color);white-space:pre;
   font-family:"Inter Pixlift",sans-serif;font-size:var(--pl-read-size);font-weight:var(--pl-read-weight);line-height:0;
-  text-shadow:var(--pl-read-shadow);-webkit-font-smoothing:antialiased;font-optical-sizing:auto}
+  text-shadow:var(--pl-read-shadow);-webkit-font-smoothing:antialiased;font-variation-settings:"opsz" var(--pl-read-opsz);
+  transform-origin:0 0}   /* set k times larger, drawn at 1/k: no minimum font size reaches it (pixlift-spec.js read.k) */
 .pl-read div{position:absolute;left:0}
 .pl-read.pl-left div{left:auto;right:0}
 .pl-probe{display:inline-block;width:0;height:0;vertical-align:baseline}

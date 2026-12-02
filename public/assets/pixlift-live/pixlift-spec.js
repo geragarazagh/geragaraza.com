@@ -7,9 +7,15 @@ window.PIXLIFT_SPEC = {
   plate: {
     src: 'a/daguerre.jpg', w: 2104, h: 1512,   // Daguerre, Boulevard du Temple, 1838 (app-pictures SOURCES.md)
     scale: 2,                                          // 2 of its px per pt: a Retina Mac (rec: the plate shown 1:1 at 2 px per pt; cap 16-48-33 = its px 760,110 exactly)
-    focus: [425, 1165],                                // the bootblack and his customer: the crop keeps them in view on a phone
   },
   gutter: 16,                                          // the site's phone edge (site.css main), each side
+  // narrower than the plate: the whole block (plate, crosshair, readout, selection) is the Mac's screen seen smaller,
+  // one uniform scale = column / plate width; points and captures stay the plate's own (his word 2026-12-02: «чтобы это
+  // всё и на iPhone, и на MacBook… одинаково смотрелось, работало»); never larger than 1
+  // The crosshair mode ends with Esc or a capture (on a Mac `screencapture -i` ends both ways: rec §5) and comes back by
+  // itself this long after, as if ⌥⌘7 were pressed again: Copia's departure (copia/variants/NOTES.md «Departures»: a copy
+  // sends the panel away, back by itself 2.5 s later), his number, his wish 2026-12-02 for Pixlift the same
+  away: 2500,
   dpi: 144,                                            // Pixlift's PNGs (rec: the six caps, 144 dpi; capture.md)
   name: 'yyyy-MM-dd HH-mm-ss',                         // src capture.swift nameFormat, local time
 
@@ -38,6 +44,11 @@ window.PIXLIFT_SPEC = {
   // pen and the baselines then fall where SF's do: +13 px, +19 px from the centre edge).
   read: {
     size: 9.2, weight: 500,                            // fit (Chromium best 9.1/500, WebKit 9.2/550; 9.2/500 best of both)
+    // set k times larger and drawn at 1/k: a browser's minimum font size must not touch it (his Safari has «Never use
+    // font sizes smaller than 12», WebKitMinimumFontSize 12: in his recording of the published block, 2026-12-02,
+    // rec-2026-12-02-site/spec.md, the 9.2 px readout came out at 12 px; settings go up to 24); opsz kept at Inter's 14,
+    // what 9.2 px gives (optical sizing at the larger size would pick other glyph shapes)
+    k: 4, opsz: 14,
     color: '#000',                                     // rec §2: black a 1
     shadow: { dx: 1, dy: 1, a: 0.65 },                 // rec §2: white a 0.65, +1 pt right and down, unblurred
     penX: 6.5,                                         // rec §2: right side, pen x from the centre edge (ink +14 px)

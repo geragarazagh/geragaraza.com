@@ -1,8 +1,10 @@
 // Pixlift, live (round 2, Opus 5.5, 2026-12-02): Daguerre's Boulevard du Temple (1838) alone on the page's black,
 // 1 CSS px = 1 pt = 2 of its own pixels, Apple's area crosshair (Pixlift's ⌥⌘7 runs `screencapture -i -s`: capture.swift)
 // over it. Drag: the selection and its size; release: the exact pixels of the outline's box at 2x as a PNG named as
-// Pixlift names it, onto the visitor's clipboard and saved as a file, as Pixlift does with both settings on. Esc cancels.
-// Every number: pixlift-spec.js. What it does and why: NOTES.md.
+// Pixlift names it, onto the visitor's clipboard and saved as a file, as Pixlift does with both settings on. Esc or a
+// capture ends the crosshair mode (the system arrow over the plate) and it comes back by itself S.away ms later. Narrower
+// than the plate, the whole block is drawn smaller by one uniform scale (the Mac's screen seen smaller): points and
+// captures stay the plate's own. Every number: pixlift-spec.js. What it does and why: NOTES.md.
 //
 // One frame for everything: the crosshair is drawn by the page (the hardware cursor is hidden over the plate), and the
 // crosshair, the readout and the selection are all set in the same pointer handler, synchronously, so they move together
@@ -67,13 +69,14 @@
     constructor(root) {
       this.root = root;
       this.drag = null; this.hoverAt = null; this.last = null; this.captures = 0; this.client = null;
+      this.z = 1; this.k = 0; this.off = false; this.inside = false; this.backT = 0;
       const R = S.read, sel = S.sel;
       // the CSS reads these (pixlift-live.css)
       const st = root.style;
       st.setProperty('--pl-fill', `rgba(${sel.fill.join(',')})`);
       st.setProperty('--pl-line', `${sel.line}px`); st.setProperty('--pl-line-color', sel.lineColor);
-      st.setProperty('--pl-read-size', `${R.size}px`); st.setProperty('--pl-read-weight', String(R.weight)); st.setProperty('--pl-read-color', R.color);
-      st.setProperty('--pl-read-shadow', `${R.shadow.dx}px ${R.shadow.dy}px 0 rgba(255,255,255,${R.shadow.a})`);
+      st.setProperty('--pl-read-size', `${R.size * R.k}px`); st.setProperty('--pl-read-opsz', String(R.opsz)); st.setProperty('--pl-read-weight', String(R.weight)); st.setProperty('--pl-read-color', R.color);
+      st.setProperty('--pl-read-shadow', `${R.shadow.dx * R.k}px ${R.shadow.dy * R.k}px 0 rgba(255,255,255,${R.shadow.a})`);
       st.setProperty('--pl-cross', `${S.cross.size}px`);
 
       this.box = el('div', 'pl-box', root);
@@ -89,12 +92,11 @@
       this.read = el('div', 'pl-read', p); this.read.hidden = true;
       this.l1 = el('div', '', this.read); this.l2 = el('div', '', this.read);
       this.cross = el('canvas', 'pl-crosshair', p); this.cross.hidden = true; this.cross.setAttribute('aria-hidden', 'true');
-      this.drawCross();
-      // a line's baseline below its box's top (Inter's line box at line-height 0), measured once with a probe
-      const probe = el('span', 'pl-probe', this.l1); this.l1.style.top = '0px';
-      const rb = this.read.hidden; this.read.hidden = false;
-      this.baseOff = probe.getBoundingClientRect().top - this.l1.getBoundingClientRect().top;
-      this.read.hidden = rb; probe.remove();
+      // a line's baseline below its box's top (Inter's line box at line-height 0): measured when the readout is first
+      // shown and again after any font load, so it is Inter's, not a fallback's (measured at start it was the fallback's
+      // in 1 of 6 WebKit loads: the readout then sat 3.2 pt low)
+      this.baseOff = null;
+      if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { this.baseOff = null; });
       // string widths for the edge flip, off the DOM (no layout per move)
       this.meter = document.createElement('canvas').getContext('2d');
       this.meter.font = `${R.weight} ${R.size}px "Inter Pixlift"`;
@@ -103,51 +105,62 @@
       this.bind();
     }
 
+    // the baseline's offset in the readout's own k-times space, on an untransformed hidden copy beside the plate
+    measureBase() {
+      const m = el('div', 'pl-read', this.box); m.style.visibility = 'hidden';
+      const l = el('div', '', m); l.textContent = '0'; l.style.top = '0px';
+      const probe = el('span', 'pl-probe', l);
+      const v = probe.getBoundingClientRect().top - l.getBoundingClientRect().top;
+      m.remove(); return v;
+    }
+
     width(s) { let w = this.widths.get(s); if (w == null) { w = this.meter.measureText(s).width; this.widths.set(s, w); } return w; }
 
+    // The crosshair at the device px it lands on: DPR x the block's scale per pt. Drawn again when either changes (page
+    // zoom, another screen, another column width).
     drawCross() {
-      const k = window.devicePixelRatio || 1, c = this.cross, n = Math.round(S.cross.size * k);
+      const dpr = window.devicePixelRatio || 1, k = dpr * this.z, c = this.cross, n = Math.round(S.cross.size * k);
+      if (k === this.k) return;
       if (c.width !== n) { c.width = n; c.height = n; }
       c.getContext('2d').putImageData(crossPixels(n / S.cross.size), 0, 0);
       this.k = k;
-      // a new DPR (page zoom, another screen): draw again at the new one
-      if (window.matchMedia) {
-        const mq = window.matchMedia(`(resolution: ${k}dppx)`);
+      if (window.matchMedia && this.dpr !== dpr) {
+        this.dpr = dpr;
+        const mq = window.matchMedia(`(resolution: ${dpr}dppx)`);
         const again = () => { mq.removeEventListener('change', again); this.drawCross(); };
         mq.addEventListener('change', again);
       }
     }
 
-    // The plate at 1 pt = 1 CSS px, as wide as the page allows (the page's edge each side), its proportion kept, centred
-    // on the page; cropped around S.plate.focus where narrower, never scaled. Its corner sits on a whole CSS px so every
-    // source pixel lands on its own device pixels at 2x and the crosshair's points are the page's px.
+    // The whole plate, 1 pt = 1 CSS px where the page is wide enough, centred; narrower, the whole block scaled down by
+    // one factor to the column (the page's edge each side), so the plate, the crosshair, the readout and the selection
+    // keep their proportions and the points stay the plate's. At 1 its corner sits on a whole CSS px so every source
+    // pixel lands on its own device pixels at 2x and the crosshair's points are the page's px.
     fit() {
       const page = document.documentElement.clientWidth, P = S.plate;
-      const fw = P.w / P.scale, fh = P.h / P.scale;
-      const w = Math.min(fw, Math.max(0, page - 2 * S.gutter)), h = Math.round(w * fh / fw);
-      this.cx = clamp(Math.round(P.focus[0] / P.scale - w / 2), 0, fw - w);   // the crop's top left, in pt
-      this.cy = clamp(Math.round(P.focus[1] / P.scale - h / 2), 0, fh - h);
-      this.w = w; this.h = h;
-      this.box.style.height = h + 'px';
-      Object.assign(this.plate.style, { width: w + 'px', height: h + 'px', left: '0px', top: '0px' });
-      Object.assign(this.img.style, { left: -this.cx + 'px', top: -this.cy + 'px' });
+      const w = P.w / P.scale, h = P.h / P.scale;
+      const z = Math.min(1, Math.max(0, page - 2 * S.gutter) / w);
+      this.w = w; this.h = h; this.z = z;
+      this.box.style.height = h * z + 'px';
+      Object.assign(this.plate.style, { width: w + 'px', height: h + 'px', left: '0px', top: '0px', transform: z === 1 ? '' : `scale(${z})` });
       const r = this.box.getBoundingClientRect();
-      this.plate.style.left = (Math.round((page - w) / 2) - r.left) + 'px';
+      this.plate.style.left = (Math.round((page - w * z) / 2) - r.left) + 'px';
       this.plate.style.top = (Math.round(r.top) - r.top) + 'px';
       this.origin = null;
+      this.drawCross();
     }
 
     // the plate's corner in client px, kept until a scroll or a resize moves it (no layout read per move)
     org() { if (!this.origin) { const r = this.plate.getBoundingClientRect(); this.origin = [r.left, r.top]; } return this.origin; }
-    // the pointer's screen point on the plate: the floor of its pt; null outside
+    // the pointer's screen point on the plate: the floor of its pt (client px / the block's scale); null outside
     pt(cx, cy) {
-      const [x0, y0] = this.org(), x = Math.floor(cx - x0 + 1e-3), y = Math.floor(cy - y0 + 1e-3);   // 1e-3: layout's float noise
+      const [x0, y0] = this.org(), x = Math.floor((cx - x0) / this.z + 1e-3), y = Math.floor((cy - y0) / this.z + 1e-3);   // 1e-3: layout's float noise
       return x >= 0 && y >= 0 && x < this.w && y < this.h ? [x, y] : null;
     }
     // during a drag the point is kept on the plate (the plate is the screen; a Mac's cursor stops at its edge)
     ptClamped(cx, cy) {
       const [x0, y0] = this.org();
-      return [clamp(Math.floor(cx - x0 + 1e-3), 0, this.w - 1), clamp(Math.floor(cy - y0 + 1e-3), 0, this.h - 1)];
+      return [clamp(Math.floor((cx - x0) / this.z + 1e-3), 0, this.w - 1), clamp(Math.floor((cy - y0) / this.z + 1e-3), 0, this.h - 1)];
     }
 
     bind() {
@@ -156,6 +169,8 @@
       p.addEventListener('contextmenu', (e) => e.preventDefault());
       const move = (e) => {
         this.client = [e.clientX, e.clientY, e.pointerType];
+        if (!this.drag) this.inside = true;
+        if (this.off) return;   // the mode is away: the system arrow, nothing reacts
         if (this.drag) { if (e.pointerId === this.drag.id) this.dragTo(e.clientX, e.clientY); }
         else if (mouse(e)) this.hover(e.clientX, e.clientY);
       };
@@ -163,10 +178,13 @@
       // three parts are set together from the latest point
       if ('onpointerrawupdate' in window) p.addEventListener('pointerrawupdate', move);
       p.addEventListener('pointermove', move);
-      p.addEventListener('pointerenter', (e) => { if (!this.drag && mouse(e)) this.hover(e.clientX, e.clientY); });
-      p.addEventListener('pointerleave', (e) => { if (!this.drag && mouse(e)) this.unhover(); });
+      p.addEventListener('pointerenter', (e) => {
+        this.client = [e.clientX, e.clientY, e.pointerType]; this.inside = true;
+        if (!this.drag && !this.off && mouse(e)) this.hover(e.clientX, e.clientY);
+      });
+      p.addEventListener('pointerleave', (e) => { if (this.drag) return; this.inside = false; if (mouse(e)) this.unhover(); });
       p.addEventListener('pointerdown', (e) => {
-        if (!e.isPrimary || e.button !== 0 || this.drag) return;
+        if (!e.isPrimary || e.button !== 0 || this.drag || this.off) return;
         e.preventDefault();
         this.origin = null;
         const a = this.pt(e.clientX, e.clientY); if (!a) return;
@@ -179,13 +197,20 @@
         if (!this.drag || e.pointerId !== this.drag.id) return;
         this.dragTo(e.clientX, e.clientY);
         const d = this.drag; this.end();
-        if (d.moved) this.capture(...this.rect(d));
-        if (!d.touch) this.hover(e.clientX, e.clientY); else this.unhover();
+        try { if (p.hasPointerCapture(d.id)) p.releasePointerCapture(d.id); } catch (_) { /* gone */ }
+        this.inside = !!this.pt(e.clientX, e.clientY) && !d.touch;
+        if (d.moved) { this.capture(...this.rect(d)); this.away(); }   // a capture ends the mode, as on a Mac (rec §5)
+        else if (!d.touch) this.hover(e.clientX, e.clientY); else this.unhover();
       });
       p.addEventListener('pointercancel', (e) => { if (this.drag && e.pointerId === this.drag.id) this.cancel(); });
       p.addEventListener('lostpointercapture', (e) => { if (this.drag && e.pointerId === this.drag.id) this.cancel(); });
-      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && this.drag) { e.preventDefault(); this.cancel(); } }, true);
-      const moved = () => { this.origin = null; if (this.client && !this.drag && this.client[2] !== 'touch' && !this.cross.hidden) this.hover(this.client[0], this.client[1]); };
+      // Esc ends the mode, mid-drag or not (nothing is taken); while it is away Esc does nothing
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape' || this.off) return;
+        if (this.drag) { e.preventDefault(); this.cancel(); }
+        this.away();
+      }, true);
+      const moved = () => { this.origin = null; if (this.client && !this.drag && !this.off && this.client[2] !== 'touch' && !this.cross.hidden) this.hover(this.client[0], this.client[1]); };
       window.addEventListener('scroll', moved, { passive: true });
       window.addEventListener('resize', () => { if (this.drag) this.cancel(); this.fit(); this.unhover(); });
       // the page's own layout can still settle after this runs (WebKit once ran it before site.css applied): fit again then
@@ -213,8 +238,9 @@
       const asc = R.size, desc = R.size * 0.3;   // enough of a line's height to keep it on the plate
       if (below && cy + R.below[1] + desc > this.h) below = false; else if (!below && cy + R.above[0] - asc < 0) below = true;
       const [b1, b2] = below ? R.below : R.above;
-      this.l1.style.top = (b1 - this.baseOff) + 'px'; this.l2.style.top = (b2 - this.baseOff) + 'px';
-      this.read.style.transform = `translate(${right ? penR : endL}px,${cy}px)`;
+      if (this.baseOff == null) this.baseOff = this.measureBase();
+      this.l1.style.top = (b1 * R.k - this.baseOff) + 'px'; this.l2.style.top = (b2 * R.k - this.baseOff) + 'px';
+      this.read.style.transform = `translate(${right ? penR : endL}px,${cy}px) scale(${1 / R.k})`;
       if (this.read.classList.contains('pl-left') === right) this.read.classList.toggle('pl-left', !right);
       this.read.hidden = false;
     }
@@ -228,6 +254,20 @@
       this.readout(q[0], q[1], String(q[0]), String(q[1]), true, true);
     }
     unhover() { this.hoverAt = null; this.cross.hidden = true; if (!this.drag) this.read.hidden = true; }
+
+    // The mode ends (Esc, a capture): the drawn crosshair and the readout go in this handler, the system arrow shows over
+    // the plate (.pl-away), presses do nothing; S.away ms later it is back by itself, the crosshair at the pointer in
+    // that same handler when the pointer is over the plate.
+    away() {
+      this.off = true; this.unhover();
+      this.plate.classList.add('pl-away');
+      clearTimeout(this.backT);
+      this.backT = setTimeout(() => this.back(), S.away);
+    }
+    back() {
+      this.off = false; this.plate.classList.remove('pl-away');
+      if (this.inside && this.client && this.client[2] !== 'touch') this.hover(this.client[0], this.client[1]);
+    }
 
     dragTo(cx, cy) {
       const d = this.drag, b = this.ptClamped(cx, cy);
@@ -255,14 +295,14 @@
       const d = this.drag; if (!d) return;
       this.end();
       try { if (this.plate.hasPointerCapture(d.id)) this.plate.releasePointerCapture(d.id); } catch (_) { /* gone */ }
-      if (!d.touch && this.client) this.hover(this.client[0], this.client[1]); else this.unhover();
+      if (!d.touch && this.client && !this.off) this.hover(this.client[0], this.client[1]); else this.unhover();
     }
 
     // The capture: the plate's own pixels under the outline's box, 2 per pt, no resampling. The clipboard write is made
     // here, inside the release (the browser's rule), with a promise for the PNG; the file is saved when the PNG is ready.
     capture(x, y, w, h) {
       const k = S.plate.scale, name = fileName(new Date());
-      const sx = (this.cx + x) * k, sy = (this.cy + y) * k, sw = w * k, sh = h * k;
+      const sx = x * k, sy = y * k, sw = w * k, sh = h * k;
       this.last = { name, rect: [sx, sy, sw, sh], pt: [x, y, w, h] };
       const png = this.ready.then(() => new Promise((res, rej) => {
         const c = document.createElement('canvas'); c.width = sw; c.height = sh;
