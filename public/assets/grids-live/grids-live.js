@@ -2,7 +2,7 @@
 // The browser window is the screen ([data-grids-live]: his pick 2026-12-01 of two variants, «вся страница»): the item at
 // its top right, the grid over all of it, fixed and click-through like the app's window. Opus 5.5, 2026-12-01.
 //
-// Departures from macOS, his word: the item and its menu are drawn 2x as one picture (2026-12-01; every proportion kept:
+// Departures from macOS, his word: the item and its menu are drawn 1.5x as one picture (2026-12-02; every proportion kept:
 // SPEC is in the Mac's pt, the .gl-ui layer is scaled by SCALE); the grid stays 1 pt = 1 CSS px, as it is the screen's.
 // The item sits where the clock would be, at the right end of the bar (2026-12-01). The grid has no number badges: its
 // lines run off the edges, the numbers are left for those who install the app (2026-12-02: «чтобы вот эти цифры они
@@ -15,7 +15,7 @@
 //   rec2 = his recording 2026-12-02 05:00 of the real Grids (rec-2026-12-02/spec.md); rec2b = his take 06:06 (same, §5)
 //   rec3 = rec3/menus-spec.md (live-blocks reference.md §2.2), for what the Grids recording does not show
 //
-// Start state, his word 2026-12-02: the grid is on at entry, 8-pt Grid checked, so the page opens already gridded.
+// Start state, his word 2026-12-02: the grid is on at entry, Halves & Quarters checked, so the page opens already gridded.
 (() => {
   'use strict';
   const SPEC = {
@@ -64,7 +64,7 @@
   const GLYPH = 'M3.3 1H14.675A1.8 1.8 0 0 1 16.475 2.8V11.2A1.8 1.8 0 0 1 14.675 13H3.3A1.8 1.8 0 0 1 1.5 11.2V2.8A1.8 1.8 0 0 1 3.3 1ZM3.425 2.075H6.15V4.675H2.525V2.975A.9 .9 0 0 1 3.425 2.075ZM7.175 2.075H10.825V4.675H7.175ZM11.85 2.075H14.575A.9 .9 0 0 1 15.475 2.975V4.675H11.85ZM2.525 5.7H6.15V8.3H2.525ZM7.175 5.7H10.825V8.3H7.175ZM11.85 5.7H15.475V8.3H11.85ZM2.525 9.35H6.15V11.95H3.425A.9 .9 0 0 1 2.525 11.05ZM7.175 9.35H10.825V11.95H7.175ZM11.85 9.35H15.475V11.05A.9 .9 0 0 1 14.575 11.95H11.85Z';
   const CHECK = 'M2.3 5.95L5.375 9.325L10.55 2.025';   // ak: "checkmark" 13 pt bold small, fitted at 40x (2.6 % px error)
 
-  const SCALE = 2;   // his word 2026-12-01: item and menu 2x, as one
+  const SCALE = 1.5;   // his word: item and menu scaled as one; 2x (2026-12-01), then 1.5x (2026-12-02: 2x looked too big)
   const touchOnly = matchMedia('(pointer: coarse)').matches && !matchMedia('(pointer: fine)').matches;
   const onMac = /Mac/.test(navigator.platform || navigator.userAgent) && !touchOnly;
   const NS = 'http://www.w3.org/2000/svg';
@@ -79,7 +79,7 @@
   class Block {
     constructor(root) {
       this.root = root;
-      this.on = true; this.mode = 4;              // see the head: grid on, 8-pt Grid checked
+      this.on = true; this.mode = 1;              // see the head: grid on, Halves & Quarters checked
       this.state = 'closed';                      // closed | opening | open | closing
       this.hl = -1; this.press = null; this.typed = ''; this.typedAt = 0;
       const css = root.style;
