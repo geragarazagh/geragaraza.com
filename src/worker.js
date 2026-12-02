@@ -77,7 +77,7 @@ export default {
     // no page has pictures, sound or video of its own beyond the site icon, so blob:, data: and media went.
     // frame-src: an app page may hold his YouTube video in YouTube's no-cookie player (2026-11-24, dev/site.md «Apps»).
     out.headers.set('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; " +
-      "img-src 'self'; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
+      "img-src 'self'; media-src 'self' blob:; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
     out.headers.set('X-Frame-Options', 'DENY');
     out.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
     return out;

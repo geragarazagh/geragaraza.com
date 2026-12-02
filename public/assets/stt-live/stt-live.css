@@ -1,0 +1,93 @@
+/* STT, live: STT's History window. Every number is in stt-live.js (SPEC) with its source; this file only carries the
+   look that does not move (colours from the product picture scene-dark.png, AppKit's Dark values where it has none) and
+   reads the geometry from custom properties set by the JS. Opus 5.5, 2026-12-02. */
+@font-face{font-family:"Inter STT";src:url(a/inter-stt.woff2) format("woff2");font-weight:100 900;font-display:block}
+/* Below the width where the 780 pt window fits with the page's 16 px gutters (780 + 2 x 16 = 812) the block is not
+   shown at all (his call 2026-12-02): it is a window of a Mac, not re-laid out and not shrunk. */
+@media (max-width:811.98px){[data-stt-live]{display:none}}
+[data-stt-live]{position:relative;margin:calc(var(--f,32px)*.9) 0 0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  -webkit-tap-highlight-color:transparent}
+.sl-box{position:relative;overflow:visible}
+/* The window, laid out in the Mac's pt (1 pt = 1 CSS px) and scaled as one picture (variant 2, and to fit a phone). */
+.sl-win{position:absolute;left:0;top:0;transform-origin:0 0;box-sizing:border-box;overflow:hidden;
+  font-family:"Inter STT",sans-serif;font-optical-sizing:auto;-webkit-font-smoothing:antialiased;font-kerning:normal;
+  color:rgba(255,255,255,.847);background:var(--sl-bg);cursor:default;isolation:isolate;contain:layout paint}
+.sl-win *{box-sizing:border-box}
+.sl-foreign .sl-win,.sl-foreign .sl-win *{cursor:image-set(url(a/cur-arrow.png) 2x) 7 7,default}
+.sl-foreign .sl-win .sl-ibeam{cursor:image-set(url(a/cur-ibeam.png) 2x) 12 11,text}
+.sl-win .sl-ibeam{cursor:text}
+.sl-closed .sl-win{display:none}
+/* The rim (scene-dark.png: 1 pt of 51 along the sides and the bottom, 57 at the top) is drawn over everything. */
+.sl-rim{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:20;box-shadow:inset 0 0 0 1px rgb(51,51,51),inset 0 1px rgb(57,57,57)}
+.sl-col{position:absolute;top:0;bottom:0;overflow:hidden}
+.sl-bar{position:absolute;left:0;right:0;top:0}
+.sl-line{position:absolute;background:var(--sl-sep-line)}
+.sl-t{position:absolute;white-space:pre;line-height:var(--lh);font-size:var(--fs)}
+.sl-sym{position:absolute;overflow:visible;fill:currentColor}
+/* Buttons draw themselves; nothing reacts to hover (macOS toolbar and list rows do not), presses are handled in JS. */
+.sl-win button{position:absolute;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;outline:none;-webkit-appearance:none;appearance:none}
+.sl-win button:focus-visible,.sl-row:focus-visible{box-shadow:0 0 0 3px rgba(26,169,255,.5)}
+/* Toolbar glass over the window (scene-dark.png: fill 44-47 over 28, a bright rim at the top of each capsule). */
+.sl-win .sl-glass{position:absolute;border-radius:999px;
+  /* pic, a column through the trash button and the search field (2 px = 1 pt): 95 77 54 51 49 47 46 45 44 43 … 42 in the
+     middle … 45 46 47 48 49 50 52 54 57 80 107 to the bottom edge */
+  background:linear-gradient(rgb(95,95,95) 0,rgb(77,77,77) .5px,rgb(54,54,54) 1px,rgb(51,51,51) 1.5px,rgb(49,49,49) 2px,rgb(47,47,47) 2.5px,
+    rgb(46,46,46) 3px,rgb(45,45,45) 3.5px,rgb(44,44,44) 4.5px,rgb(43,43,43) 5.5px,rgb(42,42,42) 8px,rgb(42,42,42) 50%,
+    rgb(45,45,45) calc(100% - 8px),rgb(46,46,46) calc(100% - 6px),rgb(47,47,47) calc(100% - 5px),rgb(48,48,48) calc(100% - 4px),
+    rgb(49,49,49) calc(100% - 3.5px),rgb(50,50,50) calc(100% - 3px),rgb(52,52,52) calc(100% - 2.5px),rgb(54,54,54) calc(100% - 2px),
+    rgb(57,57,57) calc(100% - 1.5px),rgb(80,80,80) calc(100% - 1px),rgb(107,107,107) calc(100% - .5px))}
+.sl-win .sl-glass.sl-down{filter:brightness(1.35)}   /* unmeasured: the pressed capsule */
+.sl-search input{position:absolute;border:0;margin:0;padding:0;background:none;outline:none;color:rgba(255,255,255,.847);font:inherit;
+  font-size:var(--fs);line-height:var(--lh);caret-color:rgb(0,122,255);-webkit-appearance:none;appearance:none}
+.sl-search input::placeholder{color:var(--sl-placeholder);opacity:1}
+.sl-search input::-webkit-search-cancel-button{display:none}
+/* List rows */
+.sl-list{position:absolute;left:0;right:0;overflow:hidden;outline:none}
+.sl-row{position:absolute;left:0;right:0;outline:none}
+.sl-row .sl-pill{position:absolute;border-radius:var(--sl-pill-r);background:transparent}
+.sl-row.sl-sel .sl-pill{background:var(--sl-sel)}
+.sl-list.sl-focus .sl-row.sl-sel .sl-pill{background:var(--sl-sel-focus)}
+.sl-row .sl-text{position:absolute;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+  overflow-wrap:break-word;color:var(--sl-label-c)}
+.sl-row.sl-sel .sl-text{color:var(--sl-label-sel)}
+.sl-list.sl-focus .sl-row.sl-sel .sl-text{color:#fff}
+.sl-row .sl-cap{color:var(--sl-secondary)}
+.sl-list.sl-focus .sl-row.sl-sel .sl-cap{color:var(--sl-cap-blue)}
+.sl-key .sl-fill{background:var(--sl-track-fill-key)}
+.sl-row .sl-sep{position:absolute;height:.5px;background:var(--sl-sep-line)}
+.sl-num{font-variant-numeric:tabular-nums}
+/* The record control: ring of tertiary label, red disc or square (systemRed under the glass of the picture: 235,83,78). */
+.sl-ring{border-radius:50%}
+.sl-ring::before{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 3px var(--sl-ring)}
+.sl-ring .sl-red{position:absolute;left:50%;top:50%;background:var(--sl-red)}
+.sl-ring[disabled]::before{box-shadow:inset 0 0 0 3px var(--sl-ring-off)}
+.sl-spin{position:absolute;left:50%;top:50%}
+.sl-spin i{position:absolute;left:-.75px;top:-8px;width:1.5px;height:4.5px;border-radius:1px;background:var(--sl-spoke);transform-origin:.75px 8px}
+.sl-wave{position:absolute}
+.sl-clock{font-weight:300;font-variant-numeric:tabular-nums}
+.sl-x{color:var(--sl-secondary)}
+.sl-x[disabled]{opacity:.45}
+/* Detail */
+.sl-edit{position:absolute;margin:0;padding:0;border:0;background:none;outline:none;resize:none;overflow:hidden auto;color:#fff;font:inherit;
+  white-space:pre-wrap;overflow-wrap:break-word;-webkit-user-select:text;user-select:text;caret-color:#fff;scrollbar-width:none}
+.sl-edit::-webkit-scrollbar{display:none}
+.sl-edit[readonly]{caret-color:transparent}
+.sl-track{position:absolute;border-radius:2px;background:var(--sl-track)}
+.sl-fill{position:absolute;left:0;top:0;bottom:0;border-radius:2px;background:var(--sl-track-fill)}
+.sl-knob{position:absolute;border-radius:999px;background:#fff;box-shadow:0 .5px 1.5px rgba(0,0,0,.35)}
+.sl-empty{position:absolute;text-align:center;color:var(--sl-secondary)}
+.sl-head{color:rgba(255,255,255,.847);font-weight:700}
+/* Plain push buttons (Recover, Recover All, Delete All; the alert's buttons). */
+.sl-win .sl-push{border-radius:6px;background:rgba(255,255,255,.11);color:rgba(255,255,255,.847);text-align:center;white-space:nowrap}
+.sl-win .sl-push.sl-down{background:rgba(255,255,255,.2)}
+.sl-win .sl-push[disabled]{color:rgba(255,255,255,.25)}
+.sl-win .sl-push.sl-default{background:rgb(0,122,255);color:#fff}
+/* Sidebar */
+.sl-side .sl-srow{position:absolute}
+.sl-side .sl-srow .sl-pill{position:absolute;border-radius:var(--sl-spill-r)}
+.sl-side .sl-srow.sl-sel .sl-pill{background:var(--sl-ssel)}
+.sl-side .sl-srow.sl-sel.sl-sfocus .sl-pill{background:var(--sl-ssel-focus)}
+/* The alert over the window, dimming nothing (AppKit's NSAlert layout from tools/alert.swift). */
+.sl-alert{position:absolute;z-index:30;border-radius:var(--sl-alert-r);background:var(--sl-alert-bg);
+  box-shadow:inset 0 0 0 .5px rgba(255,255,255,.12);outline:none}   /* no outer shadow: unmeasured, none drawn */
+.sl-alert .sl-amsg{position:absolute;white-space:pre-wrap;overflow-wrap:anywhere;text-align:center}
