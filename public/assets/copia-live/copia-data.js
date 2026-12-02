@@ -1,5 +1,5 @@
 // Copia's history in the live block: fourteen copies of one story, every kind Copia keeps. Each is real; sources and
-// licences in NOTES.md («The history»). min: minutes before the page opened; app: the copying app's icon (a/<app>@2x.png).
+// licences in NOTES.md («The history»). min: minutes before the page opened; app: the copying app's icon (a/<app>-2x.png).
 // The four Loeb lines are the README picture's (app-pictures/apps/Copia/src/fill), copied out of order from Preview two
 // minutes apart: picked in reading order they paste the page break back, «…qui do-» / «lorem ipsum…».
 // Opus 5.5, 2026-12-02.

@@ -108,7 +108,7 @@
   };
   const icon = (parent, name, box) => {   // an AppKit-rendered icon, 2x and 3x
     const i = el('img', '', parent); i.alt = ''; i.draggable = false; i.decoding = 'async';
-    i.src = asset(name + '@2x.png'); i.srcset = `${asset(name + '@2x.png')} 2x, ${asset(name + '@3x.png')} 3x`;
+    i.src = asset(name + '-2x.png'); i.srcset = `${asset(name + '-2x.png')} 2x, ${asset(name + '-3x.png')} 3x`;   // no «@» in a name: the site's server answers it with a redirect
     px(i, { left: box[0], top: box[1], width: box[2], height: box[2] }); return i;
   };
 
