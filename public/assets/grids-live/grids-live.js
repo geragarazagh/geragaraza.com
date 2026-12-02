@@ -2,19 +2,19 @@
 // The browser window is the screen ([data-grids-live]: his pick 2026-12-01 of two variants, «вся страница»): the item at
 // its top right, the grid over all of it, fixed and click-through like the app's window. Opus 5.5, 2026-12-01.
 //
-// Two departures from macOS, his word 2026-12-01, so a visitor sees it: the item and its menu are drawn 2x as one picture
-// (every proportion kept: SPEC is in the Mac's pt, the .gl-ui layer is scaled by SCALE); the grid and its badges stay
-// 1 pt = 1 CSS px, as they are the screen's. And the item sits where the clock would be, at the right end of the bar.
+// Departures from macOS, his word: the item and its menu are drawn 2x as one picture (2026-12-01; every proportion kept:
+// SPEC is in the Mac's pt, the .gl-ui layer is scaled by SCALE); the grid stays 1 pt = 1 CSS px, as it is the screen's.
+// The item sits where the clock would be, at the right end of the bar (2026-12-01). The grid has no number badges: its
+// lines run off the edges, the numbers are left for those who install the app (2026-12-02: «чтобы вот эти цифры они
+// стали удивлением»).
 //
 // Every number lives in SPEC once, with its source:
 //   rec  = his recording of the real Grids menu, 2026-12-01, 1x stretch (rec-2026-12-01/spec.md, frame pts in seconds)
 //   ak   = AppKit on his Mac (variants/tools/*.swift): NSMenu.size, SF Symbol renders, NSColor.system* in Dark Aqua
-//   src  = Grids' own source (~/.local/share/grids/main.swift): modes, guides, draw(), badge(), num()
+//   src  = Grids' own source (~/.local/share/grids/main.swift): modes, guides, draw()
 //   rec3 = rec3/menus-spec.md (live-blocks reference.md §2.2), for what the Grids recording does not show
 //
-// Start state: the grid is off and no mode is checked. The real app has no such state at launch (launching = grid on
-// with All); it is the state the app reaches after its checked mode is chosen again, the one state where nothing is
-// drawn, and the page must not draw anything by itself. Mode is All (the app's start mode), unchecked.
+// Start state, his word 2026-12-02: the grid is on at entry, 8-pt Grid checked, so the page opens already gridded.
 (() => {
   'use strict';
   const SPEC = {
@@ -36,17 +36,19 @@
     textX: { plain: 16, check: 30 },    // rec: label ink x 2903 / 2931 px (16.5 / 30.5 pt with the A's bearing)
     checkFrame: { x: 12, y: 7 },        // ak: checkmark 13 pt bold small (13 x 11 frame) fits the crop best (18 px err)
     openDelay: 40,          // rec: capsule at 359.890, no menu at .915, whole menu at .940 (zoomed: 17..75 ms)
-    // Choose (rec, "All" 359.240..359.548): the row goes off for ~62 ms, on again, the fade starts ~100 ms after release;
-    // the capsule vanishes in one frame 42 ms into the fade (359.390, Quit 361.315); black 200 ms into the fade.
-    blinkOff: 62, fadeAt: 100, fadeMs: 200, pillOffInFade: 42,
-    // Panel opacity at 359.357 .373 .390 .415 .440 .465 .490 .507 .532 .548 (fade start 359.348) as progress 1 - opacity.
-    fadeEase: 'linear(0, 0.05 4.5%, 0.1 12.5%, 0.25 21%, 0.45 33.5%, 0.64 46%, 0.76 58.5%, 0.82 71%, 0.87 79.5%, 0.9 92%, 1)',
-    // Close without choosing: not in the Grids recording; rec3's measured menu close (reference.md §3.1).
+    // Choose (rec2 = his recording 2026-12-02, rec-2026-12-02/spec.md, 23 closes pooled): the row goes off ~67 ms
+    // (58..75), on again, the fade starts ~98 ms after release and lasts 209 ms; the capsule vanishes in one frame ~18 ms
+    // into the fade (1..39); the grid changes ~65 ms after the fade ends. rec (2026-12-01) had 200 ms, 42 ms and a curve
+    // too bright in its second half (the grid behind the menu counted as menu); re-measured from its crops it fits rec2.
+    blinkOff: 67, fadeAt: 98, fadeMs: 209, pillOffInFade: 18, gridAfterFade: 65,
+    // rec2: pooled opacity as progress 1 - opacity, rms 0.004 (pooled_close.tsv, fit.json).
+    fadeEase: 'linear(0, 0.053 5.5%, 0.127 11%, 0.222 16.4%, 0.477 29%, 0.596 35.5%, 0.711 43.2%, 0.805 51.3%, 0.851 56.4%, 0.891 61.7%, 0.951 73.2%, 0.988 86%, 1)',
+    // Close without choosing: in neither Grids recording (rec2: all 23 closes are choices); rec3's menu close.
     dismissMs: 150, dismissEase: 'linear(0, .11, .23, .41, .58, .72, .82, .89, .95, .99, 1)',
     typeSelectMs: 1000,     // unmeasured: macOS type-select buffer
   };
   const MODES = ['All', 'Halves & Quarters', 'Golden Ratio', 'Thirds', '8-pt Grid'];   // src: Mode.title, menu order
-  // src: guides(); colours ak: NSColor.system* resolved in Dark Aqua (sRGB), badge text black when lum > 0.5.
+  // src: guides(); colours ak: NSColor.system* resolved in Dark Aqua (sRGB).
   const RED = [255, 66, 69], ORANGE = [255, 146, 48], YELLOW = [255, 214, 0], GREEN = [48, 209, 88], BLUE = [0, 145, 255];
   const PHI = (Math.sqrt(5) - 1) / 2;
   const GUIDES = (m) => {
@@ -54,9 +56,6 @@
     const golden = [[1 - PHI, YELLOW], [PHI, YELLOW]], thirds = [[1 / 3, GREEN], [2 / 3, GREEN]];
     return [half.concat(quarters, golden, thirds), half.concat(quarters), half.concat(golden), half.concat(thirds), half][m];
   };
-  // ak: NSFont.monospacedDigitSystemFont(10, .semibold): digit advance 6.67886, '.' 3.40754, line height 13; the
-  // text's baseline sits 10 pt under the point draw(at:) gets (measured on gridref.swift's render).
-  const BADGE = { digit: 6.67886, dot: 3.40754, lineH: 13, baseline: 10, font: '600 10px "Inter Mac"' };
   const GLYPH = 'M3.3 1H14.675A1.8 1.8 0 0 1 16.475 2.8V11.2A1.8 1.8 0 0 1 14.675 13H3.3A1.8 1.8 0 0 1 1.5 11.2V2.8A1.8 1.8 0 0 1 3.3 1ZM3.425 2.075H6.15V4.675H2.525V2.975A.9 .9 0 0 1 3.425 2.075ZM7.175 2.075H10.825V4.675H7.175ZM11.85 2.075H14.575A.9 .9 0 0 1 15.475 2.975V4.675H11.85ZM2.525 5.7H6.15V8.3H2.525ZM7.175 5.7H10.825V8.3H7.175ZM11.85 5.7H15.475V8.3H11.85ZM2.525 9.35H6.15V11.95H3.425A.9 .9 0 0 1 2.525 11.05ZM7.175 9.35H10.825V11.95H7.175ZM11.85 9.35H15.475V11.05A.9 .9 0 0 1 14.575 11.95H11.85Z';
   const CHECK = 'M2.3 5.95L5.375 9.325L10.55 2.025';   // ak: "checkmark" 13 pt bold small, fitted at 40x (2.6 % px error)
 
@@ -75,7 +74,7 @@
   class Block {
     constructor(root) {
       this.root = root;
-      this.on = false; this.mode = 0;             // see the head: grid off, nothing checked
+      this.on = true; this.mode = 4;              // see the head: grid on, 8-pt Grid checked
       this.state = 'closed';                      // closed | opening | open | closing
       this.hl = -1; this.press = null; this.typed = ''; this.typedAt = 0;
       const css = root.style;
@@ -87,7 +86,6 @@
       this.build();
       this.layout();
       new ResizeObserver(() => this.layout()).observe(this.screen);
-      if (document.fonts) document.fonts.load(BADGE.font).then(() => this.draw(), () => {});
       this.bind();
     }
 
@@ -155,23 +153,7 @@
         const x = snap(W * f), y = snap(H * f), c0 = rgba(col, 1);
         fill(x + px, 0, px, H, shade); fill(x, 0, px, H, c0);
         fill(0, y + px, W, px, shade); fill(0, y, W, px, c0);
-        this.badge(num(x), col, x, H - 3, true, s);
-        this.badge(num(y), col, W - 3, y, false, s);
       }
-    }
-    // src: badge(): a capsule in the line's colour, w = text + 8, h = text height + 2, text at (minX + 4, minY + 1).
-    // Inter stands in for SF's monospaced digits: each character is centred in SF's advance for it.
-    badge(t, col, ax, ay, vertical, s) {
-      const g = this.ctx, adv = [...t].map((ch) => (ch === '.' ? BADGE.dot : BADGE.digit));
-      const tw = adv.reduce((a, b) => a + b, 0), w = tw + 8, h = BADGE.lineH + 2;
-      const x = vertical ? ax - w / 2 : ax - w, y = vertical ? ay - h : ay - h / 2;
-      const lum = (0.2126 * col[0] + 0.7152 * col[1] + 0.0722 * col[2]) / 255;
-      g.setTransform(s, 0, 0, s, 0, 0);
-      g.fillStyle = `rgb(${col})`; g.beginPath(); roundRect(g, x, y, w, h, h / 2); g.fill();
-      g.fillStyle = lum > 0.5 ? '#000' : '#fff'; g.font = BADGE.font; g.textBaseline = 'alphabetic'; g.textAlign = 'center';
-      let cx = x + 4;
-      [...t].forEach((ch, i) => { g.fillText(ch, cx + adv[i] / 2, y + 1 + BADGE.baseline); cx += adv[i]; });
-      g.setTransform(1, 0, 0, 1, 0, 0);
     }
 
     // ---- the menu ----
@@ -212,8 +194,8 @@
       this.anim = this.menu.animate([{ opacity: 1 }, { opacity: 0 }], { duration: SPEC.dismissMs, easing: SPEC.dismissEase, fill: 'forwards' });
       this.anim.onfinish = () => this.finishClose();
     }
-    // Choose: the row blinks off and on, then the menu fades; the capsule goes 42 ms into the fade; the app's pick()
-    // runs when the menu is gone (rec: the grid changed after 359.548, the first frame without the menu).
+    // Choose: the row blinks off and on, then the menu fades; the capsule goes 18 ms into the fade; the app's pick()
+    // runs gridAfterFade after the menu is gone (rec2), timed by the fade's own animation so the chain stays seekable.
     choose(i) {
       if (this.state !== 'open') return;
       this.state = 'closing'; this.press = null; this.setHl(i); this.pending = i;
@@ -226,7 +208,10 @@
         { offset: 1, backgroundColor: 'var(--gl-accent)', color: '#fff' }], { duration: total, fill: 'forwards' });
       this.root.classList.remove('gl-open');   // the capsule's own state: off; held on by the animation below
       this.pill.animate([{ opacity: 1 }, { opacity: 1 }], { duration: SPEC.fadeAt + SPEC.pillOffInFade });
-      this.anim = this.menu.animate([{ opacity: 1 }, { opacity: 0 }], { delay: SPEC.fadeAt, duration: SPEC.fadeMs, easing: SPEC.fadeEase, fill: 'forwards' });
+      const tail = SPEC.fadeMs + SPEC.gridAfterFade;   // the fade, then the wait for pick(), as one animation (WebKit loses
+      // the finish event of an animation with endDelay)
+      this.anim = this.menu.animate([{ opacity: 1, easing: SPEC.fadeEase }, { opacity: 0, offset: SPEC.fadeMs / tail }, { opacity: 0 }],
+        { delay: SPEC.fadeAt, duration: tail, fill: 'forwards' });
       this.anim.onfinish = () => this.finishClose();
     }
     finishClose() {
@@ -335,12 +320,6 @@
       } else return;
       e.preventDefault(); e.stopPropagation();
     }
-  }
-  // src: num(): whole points without a fraction, otherwise one decimal.
-  function num(v) { return Math.abs(v - Math.round(v)) < 1e-9 ? String(Math.round(v)) : v.toFixed(1); }
-  function roundRect(g, x, y, w, h, r) {
-    g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
-    g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
   }
   // Test hook: the live instances, for the verification scripts.
   window.gridsLive = [...document.querySelectorAll('[data-grids-live]')].map((r) => new Block(r));
