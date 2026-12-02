@@ -12,6 +12,7 @@
 //   rec  = his recording of the real Grids menu, 2026-12-01, 1x stretch (rec-2026-12-01/spec.md, frame pts in seconds)
 //   ak   = AppKit on his Mac (variants/tools/*.swift): NSMenu.size, SF Symbol renders, NSColor.system* in Dark Aqua
 //   src  = Grids' own source (~/.local/share/grids/main.swift): modes, guides, draw()
+//   rec2 = his recording 2026-12-02 05:00 of the real Grids (rec-2026-12-02/spec.md); rec2b = his take 06:06 (same, §5)
 //   rec3 = rec3/menus-spec.md (live-blocks reference.md §2.2), for what the Grids recording does not show
 //
 // Start state, his word 2026-12-02: the grid is on at entry, 8-pt Grid checked, so the page opens already gridded.
@@ -36,15 +37,19 @@
     textX: { plain: 16, check: 30 },    // rec: label ink x 2903 / 2931 px (16.5 / 30.5 pt with the A's bearing)
     checkFrame: { x: 12, y: 7 },        // ak: checkmark 13 pt bold small (13 x 11 frame) fits the crop best (18 px err)
     openDelay: 40,          // rec: capsule at 359.890, no menu at .915, whole menu at .940 (zoomed: 17..75 ms)
-    // Choose (rec2 = his recording 2026-12-02, rec-2026-12-02/spec.md, 23 closes pooled): the row goes off ~67 ms
+    // Choose (rec2, 23 closes pooled): the row goes off ~67 ms
     // (58..75), on again, the fade starts ~98 ms after release and lasts 209 ms; the capsule vanishes in one frame ~18 ms
     // into the fade (1..39); the grid changes ~65 ms after the fade ends. rec (2026-12-01) had 200 ms, 42 ms and a curve
     // too bright in its second half (the grid behind the menu counted as menu); re-measured from its crops it fits rec2.
     blinkOff: 67, fadeAt: 98, fadeMs: 209, pillOffInFade: 18, gridAfterFade: 65,
     // rec2: pooled opacity as progress 1 - opacity, rms 0.004 (pooled_close.tsv, fit.json).
     fadeEase: 'linear(0, 0.053 5.5%, 0.127 11%, 0.222 16.4%, 0.477 29%, 0.596 35.5%, 0.711 43.2%, 0.805 51.3%, 0.851 56.4%, 0.891 61.7%, 0.951 73.2%, 0.988 86%, 1)',
-    // Close without choosing: in neither Grids recording (rec2: all 23 closes are choices); rec3's menu close.
-    dismissMs: 150, dismissEase: 'linear(0, .11, .23, .41, .58, .72, .82, .89, .95, .99, 1)',
+    // Close without choosing (rec2b, §5, 12 closes): outside click, Esc
+    // and a click on the item share one curve, 189 ms, starting within ~25 ms of the input with nothing before it; the
+    // capsule vanishes in one frame ~20 ms into the fade (16..24) after an outside click or Esc, ~37 ms (33..41) after a
+    // click on the item.
+    dismissMs: 189, pillOffInDismiss: { other: 20, item: 37 },
+    dismissEase: 'linear(0, 0.05 6.9%, 0.128 13.5%, 0.222 19.3%, 0.462 32%, 0.573 38.5%, 0.682 46.1%, 0.773 54%, 0.858 64%, 0.923 74.9%, 0.971 86.9%, 1)',
     typeSelectMs: 1000,     // unmeasured: macOS type-select buffer
   };
   const MODES = ['All', 'Halves & Quarters', 'Golden Ratio', 'Thirds', '8-pt Grid'];   // src: Mode.title, menu order
@@ -185,12 +190,14 @@
       if (byKey) this.setHl(0);
       if (takeKeys) shown.finished.then(() => { if (this.state === 'open') this.menu.focus({ preventScroll: true }); }, () => {});
     }
-    // Close without a choice: the capsule off at once, the menu fades (rec3). instant = no animation (resize).
-    close(instant) {
+    // Close without a choice: the menu fades, the capsule goes a little into the fade (rec2b). instant = no animation
+    // (resize); byItem = a press on the item itself.
+    close(instant, byItem) {
       if (this.state === 'closed' || this.state === 'closing') { if (instant && this.state === 'closing') this.finishClose(); return; }
       this.state = 'closing'; this.pending = null; this.press = null;
       this.root.classList.remove('gl-open'); this.item.setAttribute('aria-expanded', 'false');
       if (instant) return this.finishClose();
+      this.pill.animate([{ opacity: 1 }, { opacity: 1 }], { duration: SPEC.pillOffInDismiss[byItem ? 'item' : 'other'] });
       this.anim = this.menu.animate([{ opacity: 1 }, { opacity: 0 }], { duration: SPEC.dismissMs, easing: SPEC.dismissEase, fill: 'forwards' });
       this.anim.onfinish = () => this.finishClose();
     }
@@ -248,7 +255,7 @@
       it.addEventListener('pointerdown', (e) => {
         if (e.button !== 0) return;
         e.preventDefault();   // no focus ring and no text selection from a press, as on a Mac
-        if (this.state === 'open') { this.close(); this.swallow(); return; }   // a press on the item closes its menu
+        if (this.state === 'open') { this.close(false, true); this.swallow(); return; }   // a press on the item closes its menu
         this.open(false);
         this.press = { id: e.pointerId, type: e.pointerType, fromItem: true };
         try { it.setPointerCapture(e.pointerId); } catch (_) {}
