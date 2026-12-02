@@ -32,6 +32,7 @@
 
   const BASE = document.currentScript && document.currentScript.src ? document.currentScript.src : location.href;
   const asset = (n) => new URL('a/' + n, BASE).href;
+  const ZF = 16 / SPEC.preview.size;   // the preview's text laid out at 16 px, drawn at its size (openPreview)
   const touchOnly = matchMedia('(pointer: coarse)').matches && !matchMedia('(pointer: fine)').matches;
   const onMac = /Mac/.test(navigator.platform || navigator.userAgent) && !touchOnly;
   const isSafari = /Safari\//.test(navigator.userAgent) && !/Chrome\/|Chromium\/|Edg\/|OPR\/|Firefox\//.test(navigator.userAgent);
@@ -151,6 +152,7 @@
       for (const [k, v] of Object.entries(C)) css.setProperty('--cl-' + k.replace(/[A-Z]/g, (m) => '-' + m.toLowerCase()), v);
       css.setProperty('--cl-w-semi', SPEC.weight.semibold);
       if (!onMac && !touchOnly) root.classList.add('cl-foreign');
+      this.k = 1;
       this.build();
       this.bind();
       this.reload(); this.setBox(this.contentHeight()); this.selectionChanged();
@@ -204,9 +206,16 @@
       this.fit();
     }
     // The place in the page (STT's way): the scene's box spans the column, the scene is moved so its centre is the page's.
+    // Narrower than the scene (a phone): the whole scene scaled down as one picture to the column's width, its room on
+    // the page with it (departure, his word 2026-12-02: the same block on iPhone and MacBook). k = 1 on a desktop.
     fit() {
+      const S = SPEC.scene, col = this.root.clientWidth;
+      const k = this.k = col && col < S.w ? col / S.w : 1;
+      this.box.style.height = S.h * k + 'px';
+      if (k < 1) { this.desk.style.left = '0px'; this.desk.style.transformOrigin = '0 0'; this.desk.style.transform = `scale(${k})`; return; }
+      this.desk.style.transform = '';
       const page = document.documentElement.clientWidth, left = this.root.getBoundingClientRect().left + window.scrollX - document.documentElement.getBoundingClientRect().left;
-      this.desk.style.left = Math.round((page - SPEC.scene.w) / 2 - left) + 'px';
+      this.desk.style.left = Math.round((page - S.w) / 2 - left) + 'px';
     }
 
     // ---------- data (src panel.swift reload(), filter())
@@ -535,7 +544,7 @@
       const t = this.tokenEl = px(el('div', 'cl-token', this.field), { left: T.x, top: T.y, height: T.h });
       symbol(t, K[2] + '.t', T.icon).style.color = 'var(--cl-secondary)';
       const label = text(t, '', K[1], T.size, T.titleX, T.base, SPEC.weight.medium);
-      const w = Math.ceil(T.titleX + label.getBoundingClientRect().width + T.padR);
+      const w = Math.ceil(T.titleX + label.getBoundingClientRect().width / this.k + T.padR);
       t.style.width = w + 'px';
       this.layoutInput(T.x + w + T.gap + 2);   // src: the field from the token's end + 6, its text 2 further
     }
@@ -603,7 +612,11 @@
         try { edit.contentEditable = e.kind === 'text' ? (e.html ? 'true' : 'plaintext-only') : 'false'; } catch (err) { edit.contentEditable = 'true'; }
         edit.spellcheck = false;
         if (e.html) edit.innerHTML = e.html; else edit.textContent = e.text;
-        px(edit, { padding: `${V.inset[1]}px ${V.inset[0] + 5}px`, fontSize: V.size, lineHeight: V.line + 'px', fontWeight: W.regular, bottom: V.foot });
+        // laid out at 16 px and drawn at V.size by its own scale: Safari on iPhone and iPad zooms the page into a field
+        // whose font is under 16 px (WebKit: the focused element's used font size, transforms not counted), and the
+        // drawn text stays the measured one (Inter's optical size pinned to the drawn size)
+        px(edit, { padding: `${V.inset[1] * ZF}px ${(V.inset[0] + 5) * ZF}px`, fontSize: V.size * ZF, lineHeight: V.line * ZF + 'px', fontWeight: W.regular,
+          fontVariationSettings: `"opsz" ${V.size}`, right: 'auto', bottom: 'auto', width: V.w * ZF, transformOrigin: '0 0', transform: `scale(${1 / ZF})` });
         edit.addEventListener('input', () => { this.preview.edited = true; this.previewFacts(); });
         edit.addEventListener('pointerdown', (ev) => { ev.stopPropagation(); this.editing = true; this.paintSelection(); });
         edit.addEventListener('focus', () => { this.editing = true; this.paintSelection(); });
@@ -619,15 +632,14 @@
       this.preview = { e, box, edit, facts, revert, edited: false };
       if (h == null) {   // a text: its laid-out height + 2 × 12 + 24 + the footer, within 140..560 (src idealHeight())
         px(box, { width: V.w, height: 2000, left: 0, top: 0, visibility: 'hidden' });
-        edit.style.bottom = 'auto';
-        const used = edit.getBoundingClientRect().height - 2 * V.inset[1];
-        edit.style.bottom = V.foot + 'px';
+        const used = edit.getBoundingClientRect().height / this.k - 2 * V.inset[1];   // drawn size (the field's own scale counted)
         h = Math.max(V.minText, Math.min(V.maxH, used + 2 * V.inset[1] + 24 + V.foot));
         box.style.visibility = '';
       }
       // src place(): centred on the panel
       const top = Math.round(this.height / 2 - h / 2);
       px(box, { width: V.w, height: h, left: 0, top });
+      if (edit) edit.style.height = (h - V.foot) * ZF + 'px';
       this.previewFacts();
       if (swap) return;   // the arrows: the new item in one frame
       const from = this.picRect(e.id);
@@ -720,12 +732,15 @@
         yy += M.rowH;
       }
       const h = yy + M.padBottom;
-      // where it opens: at the pointer (rec §3: the menu's top left at the click + M.at), kept inside the page's width
-      const dx = Math.min(x + M.at[0], document.documentElement.clientWidth - this.desk.getBoundingClientRect().left - M.w - 4);
-      px(m, { left: dx, top: y + M.at[1], width: M.w, height: h });
+      // where it opens: at the pointer (rec §3: the menu's top left at the click + M.at), kept inside the page's width;
+      // on a scaled scene also inside the scene's height (the page below it is not the Mac's screen)
+      const dx = Math.min(x + M.at[0], (document.documentElement.clientWidth - this.desk.getBoundingClientRect().left) / this.k - M.w - 4);
+      const dy = this.k < 1 ? Math.max(0, Math.min(y + M.at[1], SPEC.scene.h - h - 4)) : y + M.at[1];
+      px(m, { left: dx, top: dy, width: M.w, height: h });
       this.menu = { m, rows, hl: -1, opened: performance.now(), es };
       this.setDigits(false);
-      const hit = (ev) => { const n = ev.target.closest && ev.target.closest('.cl-mi'); return n && m.contains(n) ? +n.dataset.i : -1; };
+      // the row under the point itself: a finger's event may name the menu as its target (Chromium's touch adjustment)
+      const hit = (ev) => { const at = document.elementFromPoint(ev.clientX, ev.clientY) || ev.target, n = at.closest && at.closest('.cl-mi'); return n && m.contains(n) ? +n.dataset.i : -1; };
       m.addEventListener('pointermove', (ev) => this.menuHighlight(hit(ev)));
       m.addEventListener('pointerleave', () => this.menuHighlight(-1));
       m.addEventListener('pointerdown', (ev) => { ev.preventDefault(); ev.stopPropagation(); });
@@ -771,7 +786,7 @@
         if (ev.button !== 0 || (onMac && ev.ctrlKey)) return;   // ⌃-click is the menu's
         ev.preventDefault(); ev.stopPropagation();
         if (this.menu) { this.closeMenu(); return; }
-        const x = ev.clientX - this.panel.getBoundingClientRect().left;
+        const x = (ev.clientX - this.panel.getBoundingClientRect().left) / this.k;
         if (x < SPEC.panel.inset || x > SPEC.panel.w - SPEC.panel.inset) return;   // the side bands are the panel's edge
         this.rowDown(e.id, { cmd: ev.metaKey || (!onMac && ev.ctrlKey), shift: ev.shiftKey }, ev.detail || 1);
       });
@@ -780,7 +795,7 @@
         ev.preventDefault(); ev.stopPropagation();
         if (this.searching) this.input.blur();
         this.key = true;
-        const d = this.desk.getBoundingClientRect(); this.openMenu(e.id, ev.clientX - d.left, ev.clientY - d.top);
+        const d = this.desk.getBoundingClientRect(); this.openMenu(e.id, (ev.clientX - d.left) / this.k, (ev.clientY - d.top) / this.k);
       });
       // a finger: a tap adds or takes out a pick (departure: no ⌘ on glass); a double tap copies; a long press is the menu
       row.addEventListener('pointerdown', (ev) => {
@@ -788,7 +803,7 @@
         ev.preventDefault(); ev.stopPropagation();
         this.touch = { id: e.id, x: ev.clientX, y: ev.clientY };
         clearTimeout(this.holdTimer);
-        this.holdTimer = setTimeout(() => { if (!this.touch) return; this.touch.held = true; const d = this.desk.getBoundingClientRect(); this.openMenu(e.id, this.touch.x - d.left, this.touch.y - d.top); }, SPEC.touch.hold);
+        this.holdTimer = setTimeout(() => { if (!this.touch) return; this.touch.held = true; const d = this.desk.getBoundingClientRect(); this.openMenu(e.id, (this.touch.x - d.left) / this.k, (this.touch.y - d.top) / this.k); }, SPEC.touch.hold);
       });
       row.addEventListener('pointermove', (ev) => { if (this.touch && Math.hypot(ev.clientX - this.touch.x, ev.clientY - this.touch.y) > SPEC.touch.slop) { clearTimeout(this.holdTimer); this.touch = null; } });
       row.addEventListener('pointerup', (ev) => {

@@ -171,6 +171,11 @@
     px(t, { left: x, top: lineTop(capTop, size, lh), ...(extra || {}) });
     return t;
   };
+  // A text field drawn at `size` but laid out at 16 px and scaled back by its own transform: Safari on iPhone and iPad
+  // zooms the page into a focused field whose font is under 16 px (WebKit: the element's used font size, transforms not
+  // counted). Inter's optical size is pinned to the drawn size. Width and height are given by the caller × 16 / size.
+  const field16 = (size, lh, ls) => { const z = 16 / size;
+    return { fontSize: '16px', lineHeight: lh * z + 'px', letterSpacing: ls * z + 'px', fontVariationSettings: `"opsz" ${size}`, transformOrigin: '0 0', transform: `scale(${1 / z})` }; };
   // An SF Symbol (stt-live-symbols.js) drawn so that its ink fills the box measured in STT's window, keeping its aspect.
   const symbol = (parent, key, box, cls) => {
     const [w, h, tf, d, ink] = window.STT_SYMBOLS[key];
@@ -222,10 +227,15 @@
       if (this.sel && SPEC.start.time) this.time = Math.min(SPEC.start.time, this.cur()?.duration || 0), this.drawPlayer();
     }
     // True size (1 pt = 1 CSS px), centred on the page (his word): the block's own box spans its place in the page's
-    // column and the window is moved so that its centre is the page's. Narrower pages do not show the block (CSS).
+    // column and the window is moved so that its centre is the page's. A column narrower than the window (a phone): the
+    // whole window scaled down as one picture to the column's width, its room on the page with it (departure, his word
+    // 2026-12-02: the same block on iPhone and MacBook).
     fit() {
-      this.k = 1;
-      px(this.box, { height: this.H });
+      const col = this.root.clientWidth;
+      this.k = col && col < this.W ? col / this.W : 1;
+      px(this.box, { height: this.H * this.k });
+      if (this.k < 1) { this.win.style.left = '0px'; this.win.style.transform = `scale(${this.k})`; return; }
+      this.win.style.transform = '';
       const page = document.documentElement.clientWidth, left = this.root.getBoundingClientRect().left + window.scrollX - document.documentElement.getBoundingClientRect().left;
       this.win.style.left = Math.round((page - this.W) / 2 - left) + 'px';
     }
@@ -289,8 +299,10 @@
       const inp = this.searchInput = el('input', 'sl-ibeam', sf);
       inp.type = 'text'; inp.placeholder = 'Search Recordings'; inp.value = this.search; inp.setAttribute('aria-label', 'Search Recordings');
       inp.autocomplete = 'off'; inp.spellcheck = false;
-      inp.style.setProperty('--fs', s.size + 'px'); inp.style.setProperty('--lh', '16px');
-      px(inp, { left: s.textX, top: (s.h - 16) / 2, width: s.w - s.textX - (this.search ? 30 : 12), height: 16, fontWeight: this.search ? SPEC.weight.body : SPEC.weight.prompt, letterSpacing: '-0.18px' });
+      const iz = 16 / s.size, f16 = field16(s.size, 16, -0.18);   // laid out at 16 px, drawn at s.size (field16)
+      inp.style.setProperty('--fs', f16.fontSize); inp.style.setProperty('--lh', f16.lineHeight);
+      px(inp, { left: s.textX, top: (s.h - 16) / 2, width: (s.w - s.textX - (this.search ? 30 : 12)) * iz, height: 16 * iz, fontWeight: this.search ? SPEC.weight.body : SPEC.weight.prompt,
+        letterSpacing: f16.letterSpacing, transformOrigin: f16.transformOrigin, transform: f16.transform, fontVariationSettings: f16.fontVariationSettings });
       inp.addEventListener('input', () => { this.search = inp.value; this.render(); });
       inp.addEventListener('keydown', (e) => { if (e.key === 'Escape' && inp.value) { e.preventDefault(); this.search = ''; this.render(); } e.stopPropagation(); });
       sf.addEventListener('pointerdown', (e) => { if (e.target !== inp) { e.preventDefault(); inp.focus(); } });
@@ -463,7 +475,8 @@
       ed.value = r.text || ''; ed.spellcheck = false; ed.setAttribute('aria-label', 'Text');
       if (trashMode) ed.readOnly = true;
       const lt = lineTop(D.capTop, D.size, D.line) + top;
-      px(ed, { left: D.textX, top: lt, width: w - D.textX - 14 - 5, height: H - D.divider - lt - 8, fontSize: D.size + 'px', lineHeight: D.line + 'px', letterSpacing: D.ls + 'px' });
+      const ez = 16 / D.size;   // laid out at 16 px, drawn at D.size (field16)
+      px(ed, { left: D.textX, top: lt, width: (w - D.textX - 14 - 5) * ez, height: (H - D.divider - lt - 8) * ez, ...field16(D.size, D.line, D.ls) });
       ed.addEventListener('input', () => { r.text = ed.value; r.edited = Date.now(); this.refreshRowText(r); });
       // ⌫ in the read-only text of Recently Deleted does nothing (as in STT), never the browser's Back
       ed.addEventListener('keydown', (e) => { e.stopPropagation(); if (ed.readOnly && e.key === 'Backspace') e.preventDefault(); });

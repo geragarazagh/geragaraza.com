@@ -1,9 +1,8 @@
 /* Copia, live: Copia's history panel, its preview and its item menu. Every number is in copia-spec.js with its source;
    this file only carries what does not move and reads the colours from it (--cl-*). Opus 5.5, 2026-12-02. */
 @font-face{font-family:"Inter Copia";src:url(a/inter-copia.woff2) format("woff2");font-weight:100 900;font-display:block}
-/* Below the width the panel needs (640 + the page's 16 px gutters) the block is not shown at all, as STT's: a Mac's
-   panel is not re-laid out or shrunk for a phone. */
-@media (max-width:671.98px){[data-copia-live]{display:none}}
+/* Narrower than the scene (a phone), the whole scene is drawn smaller as one picture: .cl-desk scaled by the JS (fit()),
+   nothing re-laid out (his word 2026-12-02: the same block on iPhone and MacBook). */
 [data-copia-live]{position:relative;margin:calc(var(--f,32px)*.9) 0 0;-webkit-user-select:none;user-select:none;
   -webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .cl-box{position:relative}

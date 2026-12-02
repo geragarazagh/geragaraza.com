@@ -2,9 +2,8 @@
    look that does not move (colours from the product picture scene-dark.png, AppKit's Dark values where it has none) and
    reads the geometry from custom properties set by the JS. Opus 5.5, 2026-12-02. */
 @font-face{font-family:"Inter STT";src:url(a/inter-stt.woff2) format("woff2");font-weight:100 900;font-display:block}
-/* Below the width where the 780 pt window fits with the page's 16 px gutters (780 + 2 x 16 = 812) the block is not
-   shown at all (his call 2026-12-02): it is a window of a Mac, not re-laid out and not shrunk. */
-@media (max-width:811.98px){[data-stt-live]{display:none}}
+/* A column narrower than the 780 pt window (a phone): the window drawn smaller as one picture, scaled by the JS (fit()),
+   nothing re-laid out (his word 2026-12-02: the same block on iPhone and MacBook; until then not shown there). */
 [data-stt-live]{position:relative;margin:calc(var(--f,32px)*.9) 0 0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
   -webkit-tap-highlight-color:transparent}
 .sl-box{position:relative;overflow:visible}
@@ -13,6 +12,8 @@
   font-family:"Inter STT",sans-serif;font-optical-sizing:auto;-webkit-font-smoothing:antialiased;font-kerning:normal;
   color:rgba(255,255,255,.847);background:var(--sl-bg);cursor:default;isolation:isolate;contain:layout paint}
 .sl-win *{box-sizing:border-box}
+/* no double-tap zoom of the page under quick taps (Safari on iPhone); a finger elsewhere still scrolls and pinches */
+.sl-win{touch-action:manipulation}
 .sl-foreign .sl-win,.sl-foreign .sl-win *{cursor:image-set(url(a/cur-arrow.png) 2x) 7 7,default}
 .sl-foreign .sl-win .sl-ibeam{cursor:image-set(url(a/cur-ibeam.png) 2x) 12 11,text}
 .sl-win .sl-ibeam{cursor:text}
