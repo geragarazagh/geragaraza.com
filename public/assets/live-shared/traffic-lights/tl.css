@@ -1,0 +1,34 @@
+/* macOS 27 traffic lights for every live block (Opus 5.5, 2026-12-03). Numbers and their sources: spec.md beside this file.
+   One button = AppKit's own 14 pt widget at x 9 / 32 / 55, y 9 of the title bar; inside it a 22 pt stack at -4,-4 (the
+   SwiftUI light with its 4 pt overhang), drawn from AppKit's own layer contents (tl/*.png, 2x, made by tools/tlassets.py):
+   the light, then the light with its glyph (shown by tl.js with the measured fade), then the press brightening: a 14 pt grey
+   64 disc with color-dodge (CA colorDodgeBlendMode, backgroundColor 0.25098). Units are pt = CSS px of the block's Mac. */
+.mtl{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
+.mtl-g{position:absolute;left:9px;top:9px;height:14px;pointer-events:auto}   /* the group's hover frame (leftButtonGroupInteractionFrame) */
+.mtl-b{position:absolute;top:0;width:14px;height:14px;margin:0;padding:0;border:0;background:none;outline:none;
+  pointer-events:auto;-webkit-tap-highlight-color:transparent;touch-action:none;cursor:default;-webkit-appearance:none;appearance:none}
+.mtl-s{position:absolute;left:-4px;top:-4px;width:22px;height:22px;transform-origin:11px 11px}
+.mtl-s>span{position:absolute;inset:0;background-size:22px 22px;background-repeat:no-repeat}
+.mtl-hov{opacity:0}
+.mtl-dodge{inset:auto!important;left:4px!important;top:4px!important;width:14px;height:14px;border-radius:7px;background:rgb(64,64,64)!important;
+  mix-blend-mode:color-dodge;display:none}
+.mtl-b.mtl-lit .mtl-dodge{display:block}
+/* the light: grey when the window is not key (and always on a disabled button), coloured when key */
+.mtl-b .mtl-base{background-image:url(tl/inactive.png)}
+.mtl-on .mtl-close .mtl-base{background-image:url(tl/close.png)}
+.mtl-on .mtl-minimize .mtl-base{background-image:url(tl/minimize.png)}
+.mtl-on .mtl-zoom .mtl-base{background-image:url(tl/zoom.png)}
+.mtl-on.mtl-edited .mtl-close .mtl-base{background-image:url(tl/close-dot.png)}
+.mtl-b.mtl-off .mtl-base{background-image:url(tl/inactive.png)!important}
+/* the hovered group: the coloured light with its glyph. Key window: only the opaque disc (*-disc), laid over the same coloured
+   light, so the edge is not drawn twice. Background window: the whole coloured light, while tl.js fades the grey one out
+   (hovering a background window's group colours it). */
+.mtl-close .mtl-hov{background-image:url(tl/close-x.png)}
+.mtl-edited .mtl-close .mtl-hov{background-image:url(tl/close-dot.png)}
+.mtl-minimize .mtl-hov{background-image:url(tl/minimize-minus.png)}
+.mtl-zoom .mtl-hov{background-image:url(tl/zoom-arrows.png)}
+.mtl-on .mtl-close .mtl-hov{background-image:url(tl/close-x-disc.png)}
+.mtl-on.mtl-edited .mtl-close .mtl-hov{background-image:url(tl/close-dot-disc.png)}
+.mtl-on .mtl-minimize .mtl-hov{background-image:url(tl/minimize-minus-disc.png)}
+.mtl-on .mtl-zoom .mtl-hov{background-image:url(tl/zoom-arrows-disc.png)}
+.mtl-off .mtl-hov{display:none}

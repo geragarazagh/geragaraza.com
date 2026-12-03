@@ -8,8 +8,8 @@
 //   the trash button, the folders (All Recordings; Recently Deleted while it holds something; Recover, Recover All,
 //   Delete All, Delete Forever with STT's own question). Cut: Share (the system share sheet), the right-click menu,
 //   Settings, the sidebar button (his call: the folders always stand beside the list), the window's minimise and zoom
-//   buttons (the Dock; full screen and tiling). Only close is drawn, as macOS draws a window that cannot be minimised
-//   or zoomed (STT's own Settings window in the same picture): its leaf is a real close.
+//   buttons (the Dock; full screen and tiling): drawn disabled since his word of 2026-12-03 (the shared traffic lights;
+//   STT's window has all three), close is real.
 //
 // Every number lives in SPEC once, with its source:
 //   pic  = the product picture ~/.local/share/app-pictures/final/STT/scene-dark.png (3456 x 2234, his Mac at 2x; the
@@ -71,8 +71,7 @@
       alertBg: 'rgb(38,38,38)',        // unmeasured: the alert's glass (AppKit draws its views off screen without it)
       accent: 'rgb(0,122,255)',        // ak controlAccentColor: the alert's default button (rig frames are inactive)
     },
-    // The close button, pic (px 37..65 square at the window's 37..65): 14 pt, its centre 26 / 26; a lit top and bottom
-    // pixel row and a body from 232,112,97 at the top through 227,93,79 to 222,113,103 at the bottom.
+    // The close button, pic (px 37..65 square at the window's 37..65): 14 pt, its centre 26 / 26 (its look: the shared lights).
     close: { x: 26, y: 26, d: 14 },
     title: { dx: 20.5, capTop: 20.5, size: 15 },   // rig 780: «STT» ink 220..247.5 x 20.5..31.5, 20.5 into the list column
     // rig 780 without Share (Share is cut; STT shows the same toolbar when no single row is open): trash 402.5..439.5,
@@ -281,14 +280,13 @@
 
     drawToolbar(w) {
       const C = SPEC.colors, W = this.W, g = this.g;
-      // close: the only window button drawn (see the head)
-      const c = SPEC.close, cb = px(el('button', 'sl-close', w), { left: c.x - c.d / 2, top: c.y - c.d / 2, width: c.d, height: c.d, borderRadius: '50%',
-        // pic (sRGB), a column through its middle: 254,196,185 at the top edge, 250,103,90 / 245,81,71 / 242,94,84 /
-        // 238,105,97 down the body, 255,152,144 at the bottom edge
-        background: 'linear-gradient(rgb(250,103,90) 0, rgb(247,93,82) 21%, rgb(245,81,71) 32%, rgb(243,85,72) 43%, rgb(242,94,84) 54%, rgb(240,101,95) 64%, rgb(238,105,97) 75%, rgb(238,104,97) 100%)',
-        boxShadow: 'inset 0 .5px rgb(254,196,185), inset 0 -.5px rgb(255,152,144)' });
-      cb.type = 'button'; cb.setAttribute('aria-label', 'Close');
-      this.press(cb, () => { this.stopAll(); this.closed = true; this.root.classList.add('sl-closed'); });
+      // The traffic lights: the shared module (~/.local/share/live-blocks/shared/traffic-lights: tl.js, tl.css, tl/, its spec).
+      // STT's main window has all three (main-window.swift: titled, closable, miniaturizable, resizable); minimise (the Dock)
+      // and zoom (full screen, tiling) are drawn disabled, pressable and inert (his word 2026-12-03, lights-blue); close works.
+      // Their place: the close button's centre 26 / 26 (pic), i.e. its top-left 19, 19 in this toolbar window.
+      const c = SPEC.close;
+      this.lights = window.MacTrafficLights.create(w, { at: { x: c.x - c.d / 2, y: c.y - c.d / 2 }, active: true,
+        close: () => { this.stopAll(); this.closed = true; this.root.classList.add('sl-closed'); this.lights.reset(); }, minimize: false, zoom: false });
       // no sidebar button (his call: the folders always stand beside the list)
       const tx = g.listX + SPEC.title.dx;
       const t = text(w, '', 'STT', SPEC.title.size, 18, tx, SPEC.title.capTop, { fontWeight: SPEC.weight.title, color: C.title, letterSpacing: '-0.3px' });

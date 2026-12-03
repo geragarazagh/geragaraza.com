@@ -1,0 +1,42 @@
+/* RenamePopover (rename.js): TextEdit's rename popover, Name row only, and the title's hover chevron, macOS 27, Dark. Numbers
+   and their sources: spec.md beside this file. Colours can be set by the block through the custom properties. Opus 5.5, 2026-12-03. */
+.rp-pop{position:absolute;width:346px;height:84px;z-index:20;cursor:default;-webkit-user-select:none;user-select:none;
+  --rp-label:rgb(174,174,174);          /* rec: «Name:» ink p99 174 (secondaryLabelColor drawn vibrant in the glass) */
+  --rp-text:rgba(255,255,255,.847);     /* impl: controlTextColor in VibrantDark */
+  --rp-sel:rgb(63,99,139);              /* impl: selectedTextBackgroundColor (the selection line view's layer); rec 61-62,97,134-137 */
+  --rp-caret:rgb(0,122,255);            /* impl: textInsertionPointColor */
+  --rp-ring:rgb(48,108,150)}            /* rec: the focus ring as his Mac drew it (keyboardFocusIndicatorColor 0,103,244 a .5 over the field) */
+.rp-pop[hidden]{display:none}
+.rp-under,.rp-over{position:absolute;pointer-events:none;overflow:visible}
+.rp-under{left:-30px;top:-30px}
+.rp-over{left:0;top:0}
+.rp-content{position:absolute;left:0;top:0;width:346px;height:84px}
+/* derived from rec (shadow over the window's grey: 17 % darker 1 pt below, 11 % at 5, 4 % at 10, gone by ~18; sides weaker):
+   a Gaussian of sigma 7 pt, 0.32 black, 2 pt down, outside the shape only */
+.rp-shadow{fill:rgba(0,0,0,.32)}
+/* rec: a dark 0.5 pt line all round the outside of the rim (2-3 of 255 over the window and the page) */
+.rp-outline{fill:none;stroke:rgba(0,0,0,.92);stroke-width:1}
+/* The glass. rec: 33 over the black page, 42 over the window's grey (27 in the recording), 44-46 over the title bar: a fill of
+   50 at 0.667 lets a third of the backdrop through. vm: text under the glass leaves no structure, only its mean brightness
+   (tools/glassfit.py: no blur below sigma 15 pt explains it), so the backdrop is blurred hard. */
+.rp-glass{position:absolute;left:0;top:0;width:346px;height:84px;background:rgba(50,50,50,.667);
+  -webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
+/* SF 13 Regular -> Inter 13 (reference.md §3.3: SF trak at 13 is -0.076 pt, Inter's advances 0.4 % narrower at 400) */
+.rp-label,.rp-input{font-family:"Inter Retyper","Inter",system-ui,sans-serif;font-weight:400;font-optical-sizing:auto;font-kerning:normal;
+  -webkit-font-smoothing:antialiased;letter-spacing:-.04px}
+.rp-label{position:absolute;white-space:nowrap;text-align:right;color:var(--rp-label)}
+/* impl: the field's bezel layers: fill 22,22,22 a .85, continuous corners 6; a 1 pt edge of 13 added (plus-lighter) at -1, r 7 */
+.rp-field{position:absolute;border-radius:6px;background:rgba(22,22,22,.85)}
+/* rec: the focus ring 3 pt wide outside the field (outer box 52..286 x 52..82 around the field 54.5..283 x 55..79 at 1x) */
+.rp-field{box-shadow:0 0 0 1px rgba(255,255,255,.05),0 0 0 3px var(--rp-ring)}
+.rp-off .rp-field{box-shadow:0 0 0 1px rgba(255,255,255,.05)}
+.rp-input{position:absolute;margin:0;padding-top:0;padding-bottom:0;padding-right:0;border:0;border-radius:0;outline:none;background:transparent;
+  color:var(--rp-text);-webkit-text-fill-color:var(--rp-text);caret-color:var(--rp-caret);transform-origin:0 0;box-shadow:none;
+  -webkit-appearance:none;appearance:none;-webkit-user-select:text;user-select:text;cursor:text}
+.rp-input::selection{background:var(--rp-sel);color:#fff;-webkit-text-fill-color:#fff}
+.rp-off .rp-input::selection{background:transparent}
+/* the title's chevron (vm: 8 x 4 pt, 1.6 pt stroke, the title's grey when hovered; a new window's dim one in the grey of
+   «— Edited»). The block sets --rp-chev / --rp-chev-dim to its title colours. */
+.rp-chev{position:absolute;overflow:visible;pointer-events:none;opacity:0}
+.rp-chev polyline{fill:none;stroke:var(--rp-chev,rgb(165,165,165));stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.rp-chev.rp-dim polyline{stroke:var(--rp-chev-dim,rgb(104,104,104))}

@@ -1,0 +1,81 @@
+/* Retyper, live (variant 1, his pick 2026-12-03): a TextEdit document window where the words are typed and Retyper retypes
+   them. Numbers with their sources are in rt-live.js (SPEC) and handed here as --rl-* custom properties. Opus 5.5, 2026-12-02/03. */
+/* Inter stands in for SF (the title bar; ASCII + U+2014 subset: «Untitled — Edited»). The text is in DejaVu Sans Mono 2.37, the open font
+   Menlo was made from (his TextEdit plain-text font is Menlo 21; Menlo cannot be shipped; his word 2026-12-03), subset to
+   Latin, Cyrillic and the layouts' symbols; licence a/LICENSE-DejaVu.txt (Bitstream Vera + Arev terms: free to embed and
+   modify, the name keeps no «Bitstream», «Vera» or «Arev»). */
+@font-face{font-family:"Inter Retyper";src:url(a/inter-retyper.woff2) format("woff2");font-weight:100 900;font-display:block}
+@font-face{font-family:"DejaVu Sans Mono Retyper";src:url(a/dejavu-mono-retyper.woff2) format("woff2");font-weight:400;font-display:block}
+[data-retyper-live]{position:relative;margin:calc(var(--f,32px)*.9) 0 0;overflow-x:clip;overflow-clip-margin:16px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  -webkit-tap-highlight-color:transparent}
+.rl-room{position:relative}
+/* The scene in the Mac's pt (1 pt = 1 CSS px), scaled down as one picture on a column narrower than it (his word 2026-12-02). */
+.rl-desk{position:absolute;left:0;top:0;transform-origin:0 0;font-family:"Inter Retyper",sans-serif;font-optical-sizing:auto;
+  -webkit-font-smoothing:antialiased;font-kerning:normal;cursor:default;isolation:isolate}
+.rl-desk *{box-sizing:border-box}
+.rl-foreign .rl-desk,.rl-foreign .rl-desk *{cursor:image-set(url(a/cur-arrow.png) 2x) 7 7,default}
+.rl-foreign .rl-doc,.rl-foreign .rl-doc *,.rl-foreign .rl-input{cursor:image-set(url(a/cur-ibeam.png) 2x) 12 11,text}
+.rl-doc,.rl-doc *,.rl-input{cursor:text}
+
+/* The window, measured on his recording of the real TextEdit (rec-2026-12-03/spec.md, «Window»; the recording's H.264 reads
+   every grey 1 darker than the lossless rig shot of the same chrome, so greys are the rig's / the recording's + 1): title bar
+   32 pt of grey 36, a 0.5 pt line of 46 under it, the text on 30, corner 15 (circle fit, both corners), a 1 pt rim of 53 with
+   57 along the top. */
+.rl-win{position:absolute;border-radius:15px;overflow:hidden;background:rgb(30,30,30);touch-action:manipulation;transform-origin:50% 50%}
+.rl-win::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:5;
+  box-shadow:inset 0 1px rgb(57,57,57),inset 0 0 0 1px rgb(53,53,53)}
+.rl-closed .rl-win{display:none}
+.rl-tb{position:absolute;left:0;right:0;top:0;height:32px;background:rgb(36,36,36);z-index:3;
+  box-shadow:0 .5px 0 rgb(46,46,46)}   /* the 0.5 pt line as a shadow: the one way both engines draw it as one device pixel */
+/* «Untitled — Edited» (TextEdit names the edited state in the title, no dot in the close button): ink from x 85, «Untitled»
+   SF 13 bold-looking in grey 165 active / 101 inactive, « — Edited» regular in 104 / 71 (inactive: AppKit's own NSDocument
+   window, tools/rig-doc.swift). Inter weights fitted to the measured ink (spec «Title»). */
+.rl-title{position:absolute;left:0;top:0;height:32px;font-size:13px;line-height:32px;white-space:nowrap}
+.rl-title span{position:absolute;top:var(--rl-tty)}
+.rl-name{left:var(--rl-tx0);font-size:var(--rl-tfs1);font-weight:var(--rl-tw1);letter-spacing:var(--rl-tls);color:rgb(101,101,101)}
+.rl-dash{left:var(--rl-dx);top:var(--rl-tty2) !important;font-weight:var(--rl-dw);transform:scaleX(var(--rl-dsx));transform-origin:0 0;color:rgb(71,71,71)}
+.rl-edited{left:var(--rl-ex);top:var(--rl-tty2) !important;font-weight:var(--rl-tw2);letter-spacing:var(--rl-els);color:rgb(71,71,71)}
+.rl-active .rl-name{color:rgb(165,165,165)}
+.rl-active .rl-dash,.rl-active .rl-edited{color:rgb(104,104,104)}
+.rl-clean .rl-dash,.rl-clean .rl-edited{display:none}
+/* A saved document's title: its icon (NSWorkspace's plain-text icon, 16 pt) before the name, no «— Edited» until it changes
+   again (rename-popover spec §5). The click area of the title (the rename popover) and the chevron's colours: the title's
+   grey, the dim one in the grey of «— Edited» (rename.css). Hovering the title turns «— Edited» to the title's grey (vm). */
+.rl-icon{position:absolute;width:16px;height:16px;background:url(a/doc-icon.png) 0 0/16px 16px no-repeat;display:none}
+.rl-saved .rl-icon{display:block}
+.rl-thit{position:absolute;z-index:1}
+.rl-tb{--rp-chev:rgb(101,101,101);--rp-chev-dim:rgb(71,71,71)}
+.rl-active .rl-tb{--rp-chev:rgb(165,165,165);--rp-chev-dim:rgb(104,104,104)}
+.rl-probes{visibility:hidden;pointer-events:none}
+.rl-thit.rp-hot+.rl-title .rl-dash,.rl-thit.rp-hot+.rl-title .rl-edited{color:rgb(101,101,101)}
+.rl-active .rl-thit.rp-hot+.rl-title .rl-dash,.rl-active .rl-thit.rp-hot+.rl-title .rl-edited{color:rgb(165,165,165)}
+/* The traffic lights: the shared module (tl.css, tl.js, tl/ beside this file; ~/.local/share/live-blocks/shared/traffic-lights). */
+/* The text: lines of 13 from y 32 (under the title bar's line), the first character's origin 10 pt from the window's edge
+   (measured: glyph ink 1 pt right of where the 2 pt caret starts, the caret centred on the insertion point), DejaVu Sans
+   Mono at stock TextEdit's size (Menlo 11); wrapped in a container 10 pt in from each side (vm «Selection»). Tabs every 8
+   characters (TextEdit's plain-text tab width). */
+.rl-doc,.rl-input{font-family:"DejaVu Sans Mono Retyper",Menlo,monospace;font-size:var(--rl-fs);line-height:var(--rl-lh);font-kerning:none;
+  font-variant-ligatures:none;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;letter-spacing:0;tab-size:8;-moz-tab-size:8;text-align:left}
+.rl-doc{position:absolute;left:0;right:0;top:32px;bottom:0;overflow:hidden;padding:0 var(--rl-pad);color:#fff}
+.rl-tx{position:relative;top:var(--rl-ty);display:block;min-height:var(--rl-lh)}
+/* The selection as NSTextView draws it in Dark (AppKit: selectedTextBackgroundColor 63,99,139 in the key window,
+   unemphasizedSelectedTextBackgroundColor 70,70,70 otherwise; the light ones, 179,215,255 / 220, match stock TextEdit in the
+   test machine), under the white text. On a phone its own selection is shown instead. */
+.rl-sel i{position:absolute;background:rgb(70,70,70)}
+.rl-active .rl-sel i{background:rgb(63,99,139)}
+.rl-touch .rl-sel{display:none}
+/* The caret: the line's full height (13), 2 pt wide and centred on the insertion point (x - 1 .. x + 1), the accent (measured
+   core 0-10,121-124,253 = 0,122,255 within the codec). It blinks by fading (rt-live.js, SPEC.blink); it is hidden while the
+   window is not active and while something is selected. */
+.rl-caret{position:absolute;left:9px;top:0;width:2px;height:var(--rl-lh);background:rgb(0,122,255);visibility:hidden}
+.rl-active:not(.rl-range) .rl-caret{visibility:visible}
+/* The field that takes the keys, the mouse's clicks and drags and a phone's own editing: the same text in the same box and
+   font as the drawn one, its letters, caret and (with a mouse) selection transparent. Set --rl-q (2) times larger and scaled
+   back by 1/q (22 px on a 26 line drawn as 11 on 13), so Safari on an iPhone does not zoom into it (it zooms into a field
+   under 16 px); a monospaced line maps 1:1. Every change is made in the model (rt-live.js) and drawn above. */
+.rl-input{position:absolute;left:0;top:32px;width:calc(100% * var(--rl-q));height:calc((100% - 32px) * var(--rl-q));margin:0;
+  padding:0 calc(var(--rl-pad) * var(--rl-q));font-size:calc(var(--rl-fs) * var(--rl-q));line-height:calc(var(--rl-lh) * var(--rl-q));
+  transform:scale(calc(1 / var(--rl-q)));transform-origin:0 0;border:0;border-radius:0;outline:none;
+  resize:none;overflow:hidden;box-sizing:border-box;background:transparent;color:transparent;-webkit-text-fill-color:transparent;caret-color:transparent;
+  z-index:4;-webkit-appearance:none;appearance:none;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;box-shadow:none}
+[data-retyper-live]:not(.rl-touch) .rl-input::selection{background:transparent;color:transparent}
