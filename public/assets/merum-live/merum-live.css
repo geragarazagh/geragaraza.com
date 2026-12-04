@@ -1,0 +1,86 @@
+/* Merum, live (round 2): Merum's one window floating over the app page. Every number is in merum-live.js (SPEC) with its
+   source; this file only carries what does not move. Opus 5.5, 2026-12-04 (from round 1's). */
+@font-face{font-family:"Inter Merum";src:url(a/inter-merum.woff2) format("woff2");font-weight:100 900;font-display:block}
+[data-merum-live]{position:relative;margin:calc(var(--f,32px)*.9) 0 0}
+/* the window in the page's own coordinates, over everything in it (Keep on Top) */
+.ml-float{position:absolute;z-index:50;left:0;top:0;width:0;height:0;-webkit-user-select:none;user-select:none;
+  -webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.ml-win{position:absolute;left:0;top:0;transform-origin:0 0;box-sizing:border-box;overflow:hidden;border-radius:16px;
+  font-family:"Inter Merum",sans-serif;-webkit-font-smoothing:antialiased;font-kerning:normal;color:rgba(255,255,255,.847);
+  background:var(--ml-main);cursor:default;isolation:isolate;contain:layout paint;touch-action:manipulation}
+.ml-win *,.ml-layer *{box-sizing:border-box}
+.ml-layer{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0;z-index:60;font-family:"Inter Merum",sans-serif;
+  -webkit-font-smoothing:antialiased;font-kerning:normal;font-weight:450;cursor:default}
+.ml-foreign .ml-win,.ml-foreign .ml-win *,.ml-foreign .ml-layer *{cursor:image-set(url(a/cur-arrow.png) 2x) 7 7,default}
+.ml-foreign .ml-win .ml-ibeam,.ml-foreign .ml-win .ml-ibeam *{cursor:image-set(url(a/cur-ibeam.png) 2x) 12 11,text}
+.ml-win .ml-ibeam,.ml-win .ml-ibeam *{cursor:text}
+.ml-hidden .ml-win,.ml-hidden .ml-layer{visibility:hidden}
+/* the edges that resize the window (zones: SPEC.grip, still being recorded) with macOS 27's resize cursors as his
+   recording drew them (two triangles, tools/cursors.py; hotspot at the pair's centre) on every system */
+.ml-grip{position:absolute;touch-action:none}
+.ml-g-n,.ml-g-s,.ml-sizing-n *,.ml-sizing-s *{cursor:image-set(url(a/cur-ns.png) 2x) 8 8,ns-resize!important}
+.ml-g-e,.ml-g-w,.ml-sizing-e *,.ml-sizing-w *{cursor:image-set(url(a/cur-ew.png) 2x) 8 8,ew-resize!important}
+.ml-g-nw,.ml-g-se,.ml-sizing-nw *,.ml-sizing-se *{cursor:image-set(url(a/cur-nwse.png) 2x) 8 8,nwse-resize!important}
+.ml-g-ne,.ml-g-sw,.ml-sizing-ne *,.ml-sizing-sw *{cursor:image-set(url(a/cur-nesw.png) 2x) 8 8,nesw-resize!important}
+.ml-t{position:absolute;white-space:pre;overflow:hidden;text-overflow:ellipsis}
+.ml-sym{position:absolute;overflow:visible;fill:currentColor;pointer-events:none}
+.ml-side{position:absolute;left:0;top:0;bottom:0;background:var(--ml-side)}
+.ml-band{position:absolute;top:0;right:0;height:52px;background:var(--ml-band)}
+.ml-split{position:absolute;top:0;bottom:0;width:.5px;background:var(--ml-split)}
+.ml-bar{position:absolute;left:0;right:0;top:0;touch-action:none}
+.ml-collapsed .ml-side,.ml-collapsed .ml-split{display:none}
+/* toolbar capsules (the test machine's frames: a 0.5 pt dark hairline, a bright rim at top and bottom, the body) */
+.ml-cap{position:absolute;top:8px;height:36px;border-radius:18px;background:var(--ml-capbody);
+  box-shadow:0 0 0 .5px rgba(0,0,0,.62),inset 0 .5px 0 rgba(255,255,255,.30),inset 0 -.5px 0 rgba(255,255,255,.30)}
+.ml-cap::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(rgba(255,255,255,.11),rgba(255,255,255,0) 6px,rgba(255,255,255,0) calc(100% - 6px),rgba(255,255,255,.11))}
+.ml-btn{position:absolute;top:0;height:36px;margin:0;padding:0;border:0;background:none;color:#fff;outline:none;-webkit-appearance:none;appearance:none}
+.ml-veil{position:absolute;inset:0;border-radius:inherit;background:#fff;opacity:0;pointer-events:none}   /* SPEC.btn */
+.ml-off .ml-btn{color:rgb(108,108,108)}
+.ml-title{color:rgb(233,233,233);font-weight:700;pointer-events:none}
+.ml-off .ml-title{color:rgb(92,92,92)}
+/* list */
+.ml-list{position:absolute;left:0;right:0;bottom:0;overflow:hidden auto;outline:none;scrollbar-width:none;overscroll-behavior:contain}
+.ml-list::-webkit-scrollbar{display:none}
+.ml-row{position:absolute;left:0;right:0}
+.ml-pill{position:absolute;border-radius:var(--ml-pill-r)}
+.ml-row.ml-sel .ml-pill{background:var(--ml-sel)}
+.ml-list.ml-focus .ml-row.ml-sel .ml-pill{background:var(--ml-selfocus)}
+.ml-rt{color:#fff;font-weight:700}
+.ml-rd{color:rgb(233,233,233)}
+.ml-rp{color:rgb(115,115,115)}
+.ml-row.ml-sel .ml-rp{color:rgb(143,143,143)}
+.ml-list.ml-focus .ml-row.ml-sel .ml-rp{color:rgba(255,255,255,.75)}
+.ml-list.ml-focus .ml-row.ml-sel .ml-rd{color:#fff}
+/* the note */
+.ml-ed{position:absolute;transform-origin:0 0;-webkit-user-select:text;user-select:text}
+.ml-ed .cm-editor{height:100%;background:transparent;color:#fff}
+.ml-ed .cm-editor.cm-focused{outline:none}
+.ml-ed .cm-scroller{font-family:"Inter Merum",sans-serif;overflow:hidden auto;scrollbar-width:none}
+.ml-ed .cm-scroller::-webkit-scrollbar{display:none}
+.ml-ed .cm-content{caret-color:transparent}
+.ml-ed .cm-cursor{border-left:0!important;background:rgb(0,122,255)}
+.ml-ed .cm-selectionBackground{background:rgb(70,70,70)!important}
+.ml-key .ml-ed .cm-focused .cm-selectionBackground{background:rgb(63,99,139)!important}
+.ml-ed .cm-content ::selection{background:transparent}
+.ml-ed:not(.ml-caret) .cm-cursorLayer{display:none}
+.ml-count{position:absolute;text-align:center;color:rgb(153,153,153);white-space:pre;overflow:hidden;text-overflow:ellipsis}
+.ml-rim{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:40;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+/* pinned groups (vm p1) */
+.ml-head{color:rgb(140,140,140);font-weight:600}
+/* the clicked row while its menu is open (rec row_ring_while_menu_open): 1 pt blue line, 2 pt white ring, blue fill */
+.ml-row.ml-ring .ml-pill{background:rgb(0,120,254)!important;box-shadow:inset 0 0 0 1px rgb(0,120,252),inset 0 0 0 3px #fff}
+.ml-row.ml-ring .ml-rp{color:rgba(255,255,255,.75)}.ml-row.ml-ring .ml-rd{color:#fff}
+/* the row's right-click menu (SPEC.menu; rec sidebar_context_menu): glass fitted to his frames, rgb(5,5,5) hairline at the
+   sides, a bright top rim and a bottom rim, a soft shadow; corner 10.5 (SPEC.menu.radius) */
+.ml-menu{position:absolute;border-radius:var(--ml-menu-r);background:var(--ml-veil);outline:none;
+  -webkit-backdrop-filter:var(--ml-glass);backdrop-filter:var(--ml-glass);
+  box-shadow:0 0 0 .5px rgb(5,5,5),inset 0 .5px 0 rgba(255,255,255,.35),inset 0 -.5px 0 rgba(255,255,255,.22),0 8px 26px rgba(0,0,0,.35)}
+.ml-mi{position:absolute;height:24px;color:rgb(217,223,226)}
+.ml-mi.ml-hi{background:rgb(0,120,254);color:rgb(250,253,255)}
+.ml-msep{position:absolute;height:1px;background:rgba(255,255,255,.094)}   /* +24 over the glass */
+.ml-rf{position:absolute;box-sizing:border-box;background:rgb(27,27,27);overflow:hidden}   /* SPEC.rename */
+.ml-rf input{position:absolute;border:0;margin:0;padding:0;background:none;color:#fff;outline:none;font:inherit;caret-color:transparent;
+  -webkit-user-select:text;user-select:text;-webkit-appearance:none;appearance:none}
+.ml-rf input::selection{background:rgb(33,98,143);color:#fff}
+.ml-rf-caret{position:absolute;background:rgb(0,120,254);pointer-events:none}
