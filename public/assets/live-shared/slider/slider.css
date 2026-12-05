@@ -1,0 +1,17 @@
+/* macOS 27 slider for every live block (Opus 5.5, 2026-12-05): geometry in spec.json (slider.js); colours are the host's,
+   through --msl-track and --msl-fill (TTS: 53 and the accent, his rec-2026-12-04; STT: 50 and the accent in the key window).
+   The knob: a white pill until AppKit's frames (sl/) are decoded, then the two frame layers .msl-l (slider.js). */
+.msl { position: absolute; touch-action: none; cursor: default; -webkit-user-select: none; user-select: none; }
+.msl-tr, .msl-fi { position: absolute; left: 0; top: 50%; }
+.msl-tr { right: 0; background: var(--msl-track, rgb(53,53,53)); }
+.msl-fi { background: var(--msl-fill, rgb(15,124,254)); }
+.msl-regular .msl-tr, .msl-regular .msl-fi { height: 6px; margin-top: -3px; border-radius: 3px; }   /* spec regular.track */
+.msl-small .msl-tr, .msl-small .msl-fi { height: 4px; margin-top: -2px; border-radius: 2px; }       /* spec small.track */
+.msl-kn { position: absolute; top: 0; background: #fff; }
+.msl-regular .msl-kn { width: 20px; height: 16px; border-radius: 8px; }                              /* spec regular.knob */
+.msl-small .msl-kn { width: 18px; height: 14px; border-radius: 7px; }                                /* spec small.knob */
+.msl-ready .msl-kn { opacity: 0; }
+.msl-l { position: absolute; pointer-events: none; background-repeat: no-repeat; opacity: 0; }
+.msl-ready .msl-l { display: block; }
+.msl-l:not([data-set]) { display: none; }
+.msl-hit { position: absolute; left: -4px; right: -4px; top: 50%; }

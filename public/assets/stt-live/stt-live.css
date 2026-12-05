@@ -54,7 +54,6 @@
 .sl-list.sl-focus .sl-row.sl-sel .sl-text{color:#fff}
 .sl-row .sl-cap{color:var(--sl-secondary)}
 .sl-list.sl-focus .sl-row.sl-sel .sl-cap{color:var(--sl-cap-blue)}
-.sl-key .sl-fill{background:var(--sl-track-fill-key)}
 .sl-row .sl-sep{position:absolute;height:.5px;background:var(--sl-sep-line)}
 .sl-num{font-variant-numeric:tabular-nums}
 /* The record control: ring of tertiary label, red disc or square (systemRed under the glass of the picture: 235,83,78). */
@@ -73,9 +72,9 @@
   white-space:pre-wrap;overflow-wrap:break-word;-webkit-user-select:text;user-select:text;caret-color:#fff;scrollbar-width:none}
 .sl-edit::-webkit-scrollbar{display:none}
 .sl-edit[readonly]{caret-color:transparent}
-.sl-track{position:absolute;border-radius:2px;background:var(--sl-track)}
-.sl-fill{position:absolute;left:0;top:0;bottom:0;border-radius:2px;background:var(--sl-track-fill)}
-.sl-knob{position:absolute;border-radius:999px;background:#fff;box-shadow:0 .5px 1.5px rgba(0,0,0,.35)}
+/* the scrubber: the shared slider (live-shared/slider), its colours STT's: track 50, the played part grey 79 until the window is key */
+.sl-win .msl{--msl-track:var(--sl-track);--msl-fill:var(--sl-track-fill)}
+.sl-key .msl{--msl-fill:var(--sl-track-fill-key)}
 .sl-empty{position:absolute;text-align:center;color:var(--sl-secondary)}
 .sl-head{color:rgba(255,255,255,.847);font-weight:700}
 /* Plain push buttons (Recover, Recover All, Delete All; the alert's buttons). */

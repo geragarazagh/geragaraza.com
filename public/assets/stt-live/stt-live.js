@@ -496,15 +496,11 @@
     drawPlayerBar(dc, r, w) {
       const P = SPEC.detail.player, H = this.H, C = SPEC.colors;
       const tx = P.padX, tw = w - 2 * P.padX, ky = H - P.knobY;
-      const track = this.track = px(el('div', 'sl-track', dc), { left: tx, top: ky - P.trackH / 2, width: tw, height: P.trackH });
-      this.fill = el('div', 'sl-fill', track);
-      const knob = this.knob = px(el('div', 'sl-knob', dc), { top: ky - P.knobH / 2, width: P.knobW, height: P.knobH });
-      // the slider takes a press anywhere on its height (its knob's), drags, and seeks where it is let go
-      const hit = px(el('div', '', dc), { position: 'absolute', left: tx - 4, width: tw + 8, top: ky - 10, height: 20, touchAction: 'none' });
-      const seekAt = (e) => { const b = track.getBoundingClientRect(), f = (e.clientX - b.left - P.knobW / 2 * this.k) / (b.width - P.knobW * this.k); this.seek(Math.max(0, Math.min(1, f)) * this.dur(r)); };
-      hit.addEventListener('pointerdown', (e) => { if (e.button) return; e.preventDefault(); hit.setPointerCapture(e.pointerId); seekAt(e); hit.onpointermove = seekAt; });
-      hit.addEventListener('pointerup', () => { hit.onpointermove = null; });
-      hit.addEventListener('pointercancel', () => { hit.onpointermove = null; });
+      // the scrubber: SwiftUI's Slider .controlSize(.small) (src l.529-530), the shared macOS 27 slider (live-shared/slider, size
+      // small: 18 x 14 knob, 4 pt track, AppKit's Liquid Glass knob); continuous, it seeks as it moves (the Binding's set)
+      const sl = this.slider = window.MacSlider.create(dc, { size: 'small', width: tw, min: 0, max: 1, value: 0, label: 'Position',
+        onInput: (v) => this.seek(v * this.dur(r)) });
+      px(sl.el, { left: tx, top: ky - P.knobH / 2 }); this.track = sl.el;
       const cw = SPEC.weight.caption;
       this.tNow = text(dc, 'sl-num', '', 10, 13, tx, H - P.timesCapTop, { color: C.secondary, fontWeight: cw });
       this.tLeft = text(dc, '', '', 10, 13, 0, H - P.timesCapTop, { color: C.secondary, fontWeight: cw });
@@ -526,9 +522,7 @@
     drawPlayer() {
       const r = this.cur(); if (!r || !this.track) return;
       const P = SPEC.detail.player, d = this.dur(r), f = Math.max(0, Math.min(1, this.time / d));
-      const tw = parseFloat(this.track.style.width), x = P.padX + f * (tw - P.knobW);
-      this.knob.style.left = x + 'px';
-      this.fill.style.width = (x - P.padX + P.knobW / 2) + 'px';
+      this.slider.set(f);
       this.tNow.textContent = fmt(this.time);
       this.tLeft.innerHTML = '-<span class="sl-num">' + fmt(Math.max(0, d - this.time)) + '</span>';   // the minus outside the tabular digits, as SwiftUI's monospacedDigit
     }

@@ -8,14 +8,6 @@
     popOpen: 365, popClose: 165, back: 1750,                                      // review: open ~365 ms (peak 1.027x @ 208 ms), close ~165 ms; return 1.5-2 s
     gapSent: 0.25, gapPar: 0.6,                                                   // s:60 «~0.6 s at every paragraph join»; sentence gap unmeasured
     blink: { hold: 650, period: 1000, out: 133, off: 233, in: 133 } };            // the caret: retyper/rec-2026-12-03/spec.md §5
-  // The speed knob as AppKit draws it (review 2026-12-05b): TTS 0.8's own NSSlider filmed in the clean macOS 27 test machine over a
-  // black wallpaper (his), pressed and released on the knob at 0.6, 2.0 and 3.5; a/knob-{min,mid,max}.png hold every real 60 Hz
-  // frame, 36 x 34 pt around the knob, the plain slider keyed out (tts/review-2026-12-05b/knob/: NOTES.md, sprite.py, knob.json).
-  const KNOB = {   // knob.json: frames per strip, [first, last] press and release frames, the knob's whiteness per frame
-    min: { frames: 20, press: [1, 10], release: [11, 19], white: [255.0, 255.0, 240.4, 204.6, 164.7, 129.3, 102.6, 83.7, 70.7, 62.6, 58.3, 67.6, 92.9, 126.3, 161.4, 192.6, 217.1, 235.8, 247.9, 255.0] },
-    mid: { frames: 22, press: [1, 10], release: [11, 21], white: [255.0, 255.0, 242.7, 212.3, 178.6, 148.8, 126.5, 111.0, 100.2, 93.7, 90.2, 89.8, 88.8, 96.0, 117.1, 145.4, 175.3, 201.9, 222.8, 238.7, 249.0, 255.0] },
-    max: { frames: 22, press: [1, 10], release: [11, 21], white: [255.0, 255.0, 245.3, 220.9, 194.4, 171.2, 154.1, 142.4, 134.3, 129.4, 126.9, 126.0, 124.0, 128.7, 145.0, 167.3, 191.2, 212.5, 229.2, 242.0, 250.4, 255.0] },
-  };
   const CLIPS = window.TTS_CLIPS || {};
   const LANG = { en: 'English', ru: 'Russian', uk: 'Ukrainian' };
   const G = ['Four score and seven years ago our fathers brought forth on this continent, a new nation, conceived in Liberty, and dedicated to the proposition that all men are created equal.',
@@ -81,7 +73,12 @@
       const top = this.top = el('div', 'top', w); el('div', 'sep', w).style.top = '83.5px';
       this.vb = el('div', 'vb', top); this.vb.setAttribute('role', 'button');
       this.vbl = el('span', 'vbl', this.vb); this.vb.insertAdjacentHTML('beforeend', SVG.chev);
-      this.spl = el('div', 'spl', top, 'Speed'); this.sl = el('div', 'sl', top); el('div', 'tr', this.sl); this.fi = el('div', 'fi', this.sl); this.kn = el('div', 'kn', this.sl); this.kl = el('div', 'kl', this.sl);
+      this.spl = el('div', 'spl', top, 'Speed'); // the speed slider: the shared macOS 27 NSSlider (live-shared/slider, spec.json there): AppKit's Liquid Glass knob, w:92, 307-310
+      this.slider = window.MacSlider.create(top, { size: 'regular', width: 140, min: SP.min, max: SP.max, step: SP.step, value: SP.def, label: 'Speed',
+        onPress: () => this.stopSample(),
+        onInput: (v) => { this.speed = v; clearTimeout(this.restT); this.restT = setTimeout(() => this.applySpeed(), SP.rest); this.render(); },   // w:703-710
+        onChange: () => { clearTimeout(this.restT); this.applySpeed(); } });
+      this.sl = this.slider.el; this.sl.classList.add('sl');
       this.spv = el('div', 'spv', top);
       this.tx = el('div', 'tx', w); const col = this.col = el('div', 'col', this.tx);
       this.spans = []; let p = el('p', '', col);
@@ -118,7 +115,6 @@
       this.pl.addEventListener('click', () => this.toggle());
       this.bk.addEventListener('click', () => this.jump(-15)); this.fw.addEventListener('click', () => this.jump(15));
       this.vb.addEventListener('pointerdown', (e) => { e.stopPropagation(); this.pop ? this.closePop() : this.openPop(); });
-      this.sl.addEventListener('pointerdown', (e) => this.slide(e));
       this.tx.addEventListener('pointerdown', (e) => { const sp = e.target.closest('s'); if (sp && this.n === 3) this.setListLang(this.doc[+sp.dataset.i].lang); });
       this.tx.addEventListener('mousedown', (e) => { if (e.detail >= 2 && !this.edited) { e.preventDefault(); this.clearSel(); } });
       this.tx.addEventListener('dblclick', (e) => {
@@ -138,8 +134,6 @@
         else if (e.key === 'ArrowRight' && this.started && !this.edited) { e.preventDefault(); this.jump(15); }
       });
       if (window.MacAlert && window.MacAlert.preload) window.MacAlert.preload(asset('a/tts-icon.png'));   // decoded before the first alert (review 2026-12-05b, 0:48)
-      Promise.all(['min', 'mid', 'max'].map((k) => { const im = new Image(); im.src = asset('a/knob-' + k + '.png'); return im.decode ? im.decode() : Promise.resolve(); }))
-        .then(() => this.sl.classList.add('kready'), () => {});
       if (this.n === 2) this.mover();
       this.tick = this.tick.bind(this); requestAnimationFrame(this.tick);
     }
@@ -196,9 +190,7 @@
     render() {
       const vbText = VO[this.listLang][this.voice[this.listLang]];
       if (this._vbText !== vbText) { this.vbl.textContent = vbText; this._vbText = vbText; }
-      const f = (this.speed - SP.min) / (SP.max - SP.min);
-      this.fi.style.width = f * 140 + 'px'; this.kn.style.left = 10 + f * 120 + 'px'; this.kl.style.left = 10 + f * 120 - 18 + 'px';
-      this.knobSetFor(f);
+      if (!this.slider.pressed && this.slider.value !== this.speed) this.slider.set(this.speed);
       const spvText = this.speed.toFixed(1) + '×';
       if (this._spvText !== spvText) { this.spv.textContent = spvText; this._spvText = spvText; }
       // Only update Play/Pause SVG when state changes — rebuilding innerHTML in rAF tick() detaches click targets in Safari!
@@ -274,55 +266,6 @@
     }
     restartSentence() { if (this.started && !this.edited) { this.off = 0; if (this.playing) this.startClip(); this.render(); } }   // w:515-531 the sentence starts again
 
-    // ── speed slider (w:339, 709-710; spec glass knob) ──
-    slide(e) {
-      e.preventDefault(); e.stopPropagation(); this.stopSample();
-      const r = this.sl.getBoundingClientRect(), id = e.pointerId; this.sl.classList.add('press'); this.sliding = true; this.knobPress(true);
-      const set = (x) => { const f = Math.max(0, Math.min(1, (x - r.left - 10 * this.k) / (120 * this.k))); const v = Math.round((SP.min + f * (SP.max - SP.min)) / SP.step) * SP.step;
-        const nv = Math.round(v * 10) / 10; if (nv !== this.speed) { this.speed = nv; clearTimeout(this.restT); this.restT = setTimeout(() => this.applySpeed(), SP.rest); this.render(); } };
-      if (!e.target.classList.contains('kn')) set(e.clientX);
-      const mv = (ev) => { if (ev.pointerId === id) set(ev.clientX); };
-      const up = (ev) => { if (ev.pointerId !== id) return; removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
-        this.sl.classList.remove('press'); this.sliding = false; this.knobPress(false); clearTimeout(this.restT); this.applySpeed(); };
-      addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
-    }
-    // ── the knob: AppKit's own frames (KNOB, review 2026-12-05b) played at their 60 Hz; a press plays the white pill into the
-    //    lens, a release the lens back; a reversal mid-way starts from the frame of the same whiteness on the other side ──
-    knobSetFor(f) {
-      const set = f <= 0 ? 'min' : f >= 1 ? 'max' : 'mid';
-      if (set === this.kset) return;
-      const old = this.kset ? KNOB[this.kset].white[this.knobFrame()] : null; this.kset = set;
-      if (old == null) { this.knobRun(0, 0); return; }
-      const m = KNOB[set], r = this.sliding ? m.press : m.release, i = this.knobNear(r, old);
-      this.knobRun(i, this.sliding ? m.press[1] : (i === 0 ? 0 : m.release[1]));
-    }
-    knobNear(range, w) {   // the frame in range [a, b] whose whiteness is nearest w (0 when the idle frame is nearer)
-      const m = KNOB[this.kset]; let best = range[0];
-      for (let i = range[0]; i <= range[1]; i++) if (Math.abs(m.white[i] - w) < Math.abs(m.white[best] - w)) best = i;
-      return !this.sliding && Math.abs(m.white[0] - w) <= Math.abs(m.white[best] - w) ? 0 : best;
-    }
-    knobFrame() {
-      const a = this.kA;
-      if (a && a.playState !== 'finished' && a.playState !== 'idle') return Math.min(this.kTo, this.kFrom + Math.floor((a.currentTime || 0) / (1000 / 60)));
-      return this.kfi || 0;
-    }
-    knobShow(i) {
-      const k = this.kl, set = this.kset, m = KNOB[set];
-      if (k.dataset.set !== set) { k.dataset.set = set; k.style.backgroundImage = `url(${asset('a/knob-' + set + '.png')})`; k.style.backgroundSize = `${m.frames * 36}px 34px`; }
-      k.style.backgroundPosition = `${-i * 36}px 0`; this.kfi = i;
-    }
-    knobRun(from, to) {
-      if (this.kA) { this.kA.cancel(); this.kA = null; }
-      this.knobShow(from); this.kFrom = from; this.kTo = to; const n = to - from; if (n <= 0) return;
-      const kf = []; for (let j = 0; j <= n; j++) kf.push({ backgroundPosition: `${-(from + j) * 36}px 0`, offset: j / n, easing: 'step-end' });
-      const a = this.kA = this.kl.animate(kf, { duration: n * 1000 / 60 });
-      a.onfinish = () => { if (this.kA !== a) return; this.kA = null; this.knobShow(to === KNOB[this.kset].release[1] ? 0 : to); };
-    }
-    knobPress(down) {
-      const m = KNOB[this.kset], cur = this.knobFrame(), w = m.white[cur];
-      if (down) { const from = cur >= m.release[0] ? this.knobNear(m.press, w) : cur; this.knobRun(from, m.press[1]); }
-      else { const from = cur === 0 ? 0 : this.knobNear(m.release, w); this.knobRun(from, from === 0 ? 0 : m.release[1]); }
-    }
     applySpeed() { if (this.appliedSpeed === this.speed) return; this.appliedSpeed = this.speed; this.audio.playbackRate = this.speed; this.restartSentence(); }
 
     // ── the Voice popover (v:75-266; review: unified contour, pure neutral glass, Safari-safe rAF spring) ──
