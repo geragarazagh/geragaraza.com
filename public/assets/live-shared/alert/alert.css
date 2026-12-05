@@ -1,12 +1,26 @@
-/* macOS 27 NSAlert (Dark Mode, Liquid Glass) for every live block (Gemini, 2026-12-05).
-   One source of numbers: spec.md and spec.json beside this file (measured in pxl-27 macOS 27.2 DarkAqua).
-   Units are pt = CSS px of the host window (when attached inside a scaled .tw host, it scales with the window). */
-.ma-scrim {
+/* macOS 27 NSAlert as a sheet (Dark Mode, Liquid Glass) for every live block. Gemini, 2026-12-05; motion, host dimming and
+   glass over the host's text re-measured by Opus 5.5 the same day (Herman's review 2026-12-05b: «в моменте появляется»,
+   «слишком прозрачная»). One source of numbers: ~/.local/share/live-blocks/shared/alert/spec.md (§ cited as «spec §N»).
+   Units are pt = CSS px of the host window (inside a scaled .tw host it scales with the window). */
+
+/* The host's dimming: AppKit lays a layer over the sheet's parent window, rgb(27) at 0.56 (spec §7: fitted over every pixel
+   of the host, out = 0.4403 × in + 15.08, rms 2.1), faded in and out by a CABasicAnimation on opacity, 0.25 s,
+   timing (0.25, 0.1, 0.25, 1) = CSS «ease» (spec §8, AppKit's own log). The traffic lights stay above it (spec §7). */
+.ma-dim {
   position: absolute;
   inset: 0;
   z-index: 40;
   border-radius: inherit;
-  background: rgba(0, 0, 0, 0.067);
+  background: rgba(27, 27, 27, 0.56);
+  pointer-events: none;
+}
+.ma-dim.ma-fixed { position: fixed; border-radius: 0; }
+.ma-host .mtl { z-index: 41; }
+
+.ma-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 42;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -14,39 +28,52 @@
   -webkit-user-select: none;
   touch-action: none;
 }
-.ma-scrim.ma-fixed {
-  position: fixed;
-  border-radius: 0;
-}
+.ma-scrim.ma-fixed { position: fixed; }
+.ma-scrim.ma-gone { pointer-events: none; }
 
+/* The panel fades as a whole and scales (spec §8). Both run through two registered properties animated on the panel (--ma-a,
+   --ma-s): a custom property animates on the main thread, so the glass is repainted every frame as with the Voice popover's rAF
+   (Safari dropped the backdrop-filter under its accelerated opacity/transform animations, review 2026-12-05 §1), and the
+   animation stays seekable (reference.md §3.1). Opacity sits on the panel's parts, never on an ancestor of the glass. */
+@property --ma-a { syntax: '<number>'; inherits: true; initial-value: 1; }
+@property --ma-s { syntax: '<number>'; inherits: false; initial-value: 1; }
 .ma-panel {
   position: relative;
   width: 260px;
   min-height: 218px;
   padding: 20px 20px 16px 20px;
   box-sizing: border-box;
-  border-radius: 26px;
-  background: rgba(137, 137, 137, 0.233);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.22),
-    inset 0 2px 4px -2px rgba(255, 255, 255, 0.10),
-    inset 0 -2px 4px -2px rgba(255, 255, 255, 0.10),
-    0 10px 34px rgba(0, 0, 0, 0.24),
-    0 0 0 0.5px rgba(0, 0, 0, 0.45);
   font-family: Inter, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   text-align: left;
   outline: none;
-  animation: ma-in 140ms cubic-bezier(0.2, 0.9, 0.3, 1);
+  transform: scale(var(--ma-s));
 }
-
-@keyframes ma-in {
-  from { transform: scale(0.95); }
-  to { transform: scale(1); }
+.ma-sh, .ma-glass, .ma-in { opacity: var(--ma-a); }
+.ma-sh {   /* drop shadow (spec §4: one Gaussian, A 0.24, sigma 17 pt, 10 pt down) */
+  position: absolute;
+  inset: 0;
+  border-radius: 26px;
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.24), 0 0 0 0.5px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
 }
+/* The glass over the dimmed host: out = 0.542 × blur_9pt(backdrop) + 41.0 (spec §7, fitted on the settled sheet over the
+   Gettysburg text, rms 0.65; blur sigma 9.13 pt from the stripes, spec §4) = rgba(89.5, 89.5, 89.5, 0.458) over a 9 pt blur. */
+.ma-glass {
+  position: absolute;
+  inset: 0;
+  border-radius: 26px;
+  background: rgba(90, 90, 90, 0.458);
+  -webkit-backdrop-filter: blur(9px);
+  backdrop-filter: blur(9px);
+  box-shadow:   /* rims, spec §4 */
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 2px 4px -2px rgba(255, 255, 255, 0.10),
+    inset 0 -2px 4px -2px rgba(255, 255, 255, 0.10);
+  pointer-events: none;
+}
+.ma-in { position: relative; }
 
 .ma-icon {
   display: block;
@@ -153,12 +180,13 @@
   color: rgb(255, 66, 69);
 }
 
-.ma-btn:focus-visible {
-  box-shadow: 0 0 0 2px rgba(0, 122, 255, 0.75);
+/* dismissed: the panel stops being key at once, so its default button loses the accent for the whole fade (spec §8) */
+.ma-gone .ma-btn-action,
+.ma-gone .ma-btn-action:active {
+  background: rgba(255, 255, 255, 0.072);
+  color: rgba(255, 255, 255, 0.875);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .ma-panel {
-    animation: none;
-  }
+.ma-btn:focus-visible {
+  box-shadow: 0 0 0 2px rgba(0, 122, 255, 0.75);
 }

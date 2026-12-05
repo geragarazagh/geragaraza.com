@@ -137,6 +137,7 @@
   // ---------- data
   const BASE = document.currentScript && document.currentScript.src ? document.currentScript.src : location.href;   // the block's files beside this script
   const ICON = new URL('a/stt-icon-dark.png', BASE).href;   // ~/.local/share/stt/docs/icon-dark.png (128x128 dark squircle)
+  if (window.MacAlert && window.MacAlert.preload) window.MacAlert.preload(ICON);   // decoded before the first alert (TTS review 2026-12-05b, 0:48)
   const MODEL_TITLE = 'Whisper';   // shared/models.swift: the title of whisper-large-v3-turbo, the rows' model
   const DAY = 86400000, TRASH_DAYS = 30;                              // shared/history.swift: trashDays 30
   const fmt = (s) => { s = Math.max(0, s); return `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`; };   // src length()
@@ -251,7 +252,9 @@
     // ---------- drawing (the whole window from the state; instant, as AppKit redraws)
     render() {
       const w = this.win, W = this.W, H = this.H;
-      if (window.MacAlert) window.MacAlert.close();
+      // the shared alert's layers outlive a redraw, so its appear and dismiss motion runs on (shared/alert/spec.md §8)
+      const ma = [...w.children].filter((e) => e.classList.contains('ma-dim') || e.classList.contains('ma-scrim'));
+      if (!this.alert && window.MacAlert) window.MacAlert.close();
       const keepSearchFocus = document.activeElement && document.activeElement === this.searchInput;
       const caret = keepSearchFocus ? [this.searchInput.selectionStart, this.searchInput.selectionEnd] : null;
       const editFocus = document.activeElement && document.activeElement === this.edit ? [this.edit.selectionStart, this.edit.selectionEnd, this.edit.scrollTop] : null;
@@ -273,7 +276,8 @@
       this.drawDetail(dc);
       // toolbar
       this.drawToolbar(w);
-      if (this.alert) this.drawAlert(w);
+      ma.forEach((e) => w.appendChild(e));
+      if (this.alert && !(ma.length && window.MacAlert && window.MacAlert.reattach && window.MacAlert.reattach(w))) this.drawAlert(w);
       el('div', 'sl-rim', w);
       if (keepSearchFocus) { this.searchInput.focus(); this.searchInput.setSelectionRange(...caret); }
       if (editFocus && this.edit) { this.edit.focus(); this.edit.setSelectionRange(editFocus[0], editFocus[1]); this.edit.scrollTop = editFocus[2]; }

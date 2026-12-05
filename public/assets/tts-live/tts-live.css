@@ -18,13 +18,15 @@
 .tw .sl { position: absolute; top: 15px; width: 140px; height: 22px; }                                                             /* w:339 140 */
 .tw .sl .tr { position: absolute; left: 0; right: 0; top: 8px; height: 6px; border-radius: 3px; background: #353535; }            /* spec track 6, 53 */
 .tw .sl .fi { position: absolute; left: 0; top: 8px; height: 6px; border-radius: 3px; background: #0f7cfe; }                       /* spec active rgb(15,124,254) */
-.tw .sl .kn { position: absolute; top: 3px; width: 20px; height: 16px; margin-left: -10px; border-radius: 8px; background: #fff;     /* spec idle knob 20 x 16 */
-  box-shadow: 0 .5px 2px rgba(0,0,0,.35); transition: width 67ms, height 67ms, margin 67ms, top 67ms, background-color 67ms, box-shadow 67ms; }
-.tw .sl.press .kn { width: 24px; height: 18px; margin-left: -12px; top: 2px; border-radius: 9px; background: rgba(255,255,255,.18);   /* spec pressed ~24 x 18, glass, 67 ms */
-  box-shadow: inset 0 0 0 1px rgba(255,255,255,.55), inset 0 1px 1px rgba(255,255,255,.6), 0 1px 4px rgba(0,0,0,.35);
-  -webkit-backdrop-filter: blur(2px) saturate(1.6); backdrop-filter: blur(2px) saturate(1.6); transition-duration: 67ms; }
+.tw .sl .kn { position: absolute; top: 3px; width: 20px; height: 16px; margin-left: -10px; border-radius: 8px; background: #fff; }               /* spec idle knob 20 x 16 white: the hit box, */
+.tw .sl.kready .kn { opacity: 0; }                                                                                                    /* drawn by .kl once its frames are in */
+/* The knob as AppKit draws it (review 2026-12-05b: «ползунок… придумывание»): TTS's own NSSlider filmed in the test machine, white
+   pill <-> Liquid Glass lens, every real 60 Hz frame, 36 x 34 pt around the knob (tts/review-2026-12-05b/knob/: NOTES.md, knob.json) */
+.tw .sl .kl { position: absolute; top: -3px; width: 36px; height: 34px; pointer-events: none; background-repeat: no-repeat; }
 .tw .tx { position: absolute; left: 0; right: 0; top: 84.5px; overflow: hidden auto; scrollbar-width: none; user-select: text; -webkit-user-select: text; } /* w:inset (20,12) */
 .tw .tx::-webkit-scrollbar { display: none; }
+.tw .tx .col[contenteditable] { caret-color: transparent; }                                                                          /* the page draws NSTextView's caret: .tc */
+.tw .tc { position: absolute; left: 0; top: 0; width: 2px; height: 16px; background: rgb(0,122,255); pointer-events: none; visibility: hidden; }  /* review 2026-12-05b: 2 x 16 pt, textInsertionPointColor (tts-live.js placeCaret) */
 .tw .tx .col { margin: 12px auto; padding: 0 20px; max-width: calc(80ch + 40px); outline: none; }                                     /* w:958 fitColumn 80 chars */
 .tw .tx p { margin: 0 0 16px; }
 .tw .tx s { text-decoration: none; border-radius: 3px; transition: background-color 0s; }
@@ -44,6 +46,9 @@
 .tw .rz.s { bottom: -4px; left: 16px; right: 16px; height: 8px; cursor: ns-resize; }
 .tw .rz.w { left: -4px; top: 16px; bottom: 16px; width: 8px; cursor: ew-resize; }
 .tw .rz.se { right: -6px; bottom: -6px; width: 16px; height: 16px; cursor: nwse-resize; }
+/* under a sheet the window is not key: the slider's fill loses the accent, grey 88 before the sheet's dimming (shared/alert/spec.md §7: 54 measured
+   over the dimmed window = 0.4403 x 88.4 + 15.08) */
+.tw.ma-host .sl .fi { background: rgb(88,88,88); }
 /* the Voice popover: neutral dark Liquid Glass, unified arrow + body contour, Safari backdrop-filter safe */
 .tp { position: absolute; z-index: 30; width: 240px; transform-origin: 120px 0; font: 13px/16px Inter, -apple-system, system-ui, sans-serif; color: rgba(255,255,255,.88); user-select: none; -webkit-user-select: none; }
 .tp .tp-sh { position: absolute; left: 0; top: 0; pointer-events: none; filter: drop-shadow(0 10px 26px rgba(0,0,0,.5)); }
