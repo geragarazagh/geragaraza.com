@@ -1,0 +1,164 @@
+/* macOS 27 NSAlert (Dark Mode, Liquid Glass) for every live block (Gemini, 2026-12-05).
+   One source of numbers: spec.md and spec.json beside this file (measured in pxl-27 macOS 27.2 DarkAqua).
+   Units are pt = CSS px of the host window (when attached inside a scaled .tw host, it scales with the window). */
+.ma-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  border-radius: inherit;
+  background: rgba(0, 0, 0, 0.067);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+.ma-scrim.ma-fixed {
+  position: fixed;
+  border-radius: 0;
+}
+
+.ma-panel {
+  position: relative;
+  width: 260px;
+  min-height: 218px;
+  padding: 20px 20px 16px 20px;
+  box-sizing: border-box;
+  border-radius: 26px;
+  background: rgba(137, 137, 137, 0.233);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 2px 4px -2px rgba(255, 255, 255, 0.10),
+    inset 0 -2px 4px -2px rgba(255, 255, 255, 0.10),
+    0 10px 34px rgba(0, 0, 0, 0.24),
+    0 0 0 0.5px rgba(0, 0, 0, 0.45);
+  font-family: Inter, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-align: left;
+  outline: none;
+  animation: ma-in 140ms cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+@keyframes ma-in {
+  from { transform: scale(0.95); }
+  to { transform: scale(1); }
+}
+
+.ma-icon {
+  display: block;
+  width: 64px;
+  height: 64px;
+  margin: 0;
+  object-fit: contain;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+.ma-title {
+  margin: 16px 0 0 0;
+  width: 220px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 16px;
+  letter-spacing: -0.04px;
+  color: rgba(255, 255, 255, 0.847);
+}
+
+.ma-body {
+  margin: 10px 0 0 0;
+  width: 220px;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 16px;
+  letter-spacing: -0.04px;
+  color: rgba(255, 255, 255, 0.847);
+}
+
+.ma-btns {
+  margin: 16px -4px 0 -4px;
+  width: 228px;
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+}
+
+.ma-btns.ma-stacked {
+  flex-direction: column-reverse;
+  gap: 6px;
+}
+
+.ma-btn {
+  flex: 1 1 0;
+  height: 28px;
+  min-width: 0;
+  margin: 0;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 16px;
+  letter-spacing: -0.04px;
+  white-space: nowrap;
+  cursor: default;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ma-btns.ma-stacked .ma-btn {
+  flex: 0 0 auto;
+  width: 228px;
+}
+
+.ma-btn-cancel {
+  background: rgba(255, 255, 255, 0.072);
+  color: rgba(255, 255, 255, 0.875);
+}
+
+.ma-btn-cancel:active,
+.ma-btn-cancel.ma-pressed {
+  background: rgba(255, 255, 255, 0.161);
+  color: rgba(255, 255, 255, 0.886);
+}
+
+.ma-btn-action {
+  background: #007AFF;
+  color: #FFFFFF;
+}
+
+.ma-btn-action:active,
+.ma-btn-action.ma-pressed {
+  background: #1987FF;
+  color: #FFFFFF;
+}
+
+.ma-btn-destructive {
+  background: rgba(255, 66, 69, 0.25);
+  color: rgb(255, 66, 69);
+}
+
+.ma-btn-destructive:active,
+.ma-btn-destructive.ma-pressed {
+  background: rgba(255, 66, 69, 0.36);
+  color: rgb(255, 66, 69);
+}
+
+.ma-btn:focus-visible {
+  box-shadow: 0 0 0 2px rgba(0, 122, 255, 0.75);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ma-panel {
+    animation: none;
+  }
+}

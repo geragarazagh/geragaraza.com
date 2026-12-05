@@ -1,0 +1,72 @@
+/* TTS live block, round 2 (Gemini, 2026-12-05; round 1 Opus 5.5, 2026-12-04). Every number in pt (1 pt = 1 CSS px at k = 1),
+   sources: spec = tts/rec-2026-12-04/spec.json, review = tts/review-2026-12-05/analysis.md, w = window.swift, v = voices.swift. */
+.tl-room { position: relative; margin: 28px 0 32px; }
+.tl-room.v1 { display: flex; justify-content: center; }
+.tw { position: absolute; left: 0; top: 0; transform-origin: 0 0; font: 13px/16px Inter, -apple-system, system-ui, sans-serif;  /* w:130 systemFont 13 */
+  color: rgba(255,255,255,.85); background: #1d1d1d; border-radius: 16px;                                                   /* spec window.corner 16, text bg 29 */
+  box-shadow: inset 0 0 0 1px #383838, 0 0 0 .5px rgba(0,0,0,.9), 0 22px 60px rgba(0,0,0,.55); user-select: none; -webkit-user-select: none; touch-action: none; }
+.tw.hid { visibility: hidden; }
+.tw .tb { position: absolute; left: 0; right: 0; top: 0; height: 32px; background: #272727; border-radius: 16px 16px 0 0; }      /* spec titlebar 32, rgb 39 */
+.tw .tt { position: absolute; left: 82px; top: 0; line-height: 32px; text-align: left; font-weight: 600; color: #adadad; pointer-events: none; } /* review: left-aligned next to traffic lights */
+.tw .top { position: absolute; left: 0; right: 0; top: 32px; height: 51.5px; background: #1d1d1d; }                               /* w:141 52, sep at 83.5 */
+.tw .sep { position: absolute; left: 0; right: 0; height: 1px; background: #393939; }                                             /* spec separator 57 */
+.tw .vb { position: absolute; left: 20px; top: 14px; height: 24px; padding: 0 24px 0 10px; border-radius: 6px; background: #303030;  /* review: rounded rect ~6px + double chevron */
+  box-shadow: inset 0 0 0 .5px rgba(255,255,255,.12); line-height: 24px; white-space: nowrap; color: rgba(255,255,255,.88); cursor: default; }
+.tw .vb .vbc { position: absolute; right: 8px; top: 6px; pointer-events: none; }
+.tw .spl { position: absolute; top: 18px; color: rgba(255,255,255,.85); }
+.tw .spv { position: absolute; right: 20px; top: 18px; width: 30px; text-align: right; font-variant-numeric: tabular-nums; }      /* w:312 monospaced digits, 20 from right */
+.tw .sl { position: absolute; top: 15px; width: 140px; height: 22px; }                                                             /* w:339 140 */
+.tw .sl .tr { position: absolute; left: 0; right: 0; top: 8px; height: 6px; border-radius: 3px; background: #353535; }            /* spec track 6, 53 */
+.tw .sl .fi { position: absolute; left: 0; top: 8px; height: 6px; border-radius: 3px; background: #0f7cfe; }                       /* spec active rgb(15,124,254) */
+.tw .sl .kn { position: absolute; top: 3px; width: 20px; height: 16px; margin-left: -10px; border-radius: 8px; background: #fff;     /* spec idle knob 20 x 16 */
+  box-shadow: 0 .5px 2px rgba(0,0,0,.35); transition: width 67ms, height 67ms, margin 67ms, top 67ms, background-color 67ms, box-shadow 67ms; }
+.tw .sl.press .kn { width: 24px; height: 18px; margin-left: -12px; top: 2px; border-radius: 9px; background: rgba(255,255,255,.18);   /* spec pressed ~24 x 18, glass, 67 ms */
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.55), inset 0 1px 1px rgba(255,255,255,.6), 0 1px 4px rgba(0,0,0,.35);
+  -webkit-backdrop-filter: blur(2px) saturate(1.6); backdrop-filter: blur(2px) saturate(1.6); transition-duration: 67ms; }
+.tw .tx { position: absolute; left: 0; right: 0; top: 84.5px; overflow: hidden auto; scrollbar-width: none; user-select: text; -webkit-user-select: text; } /* w:inset (20,12) */
+.tw .tx::-webkit-scrollbar { display: none; }
+.tw .tx .col { margin: 12px auto; padding: 0 20px; max-width: calc(80ch + 40px); outline: none; }                                     /* w:958 fitColumn 80 chars */
+.tw .tx p { margin: 0 0 16px; }
+.tw .tx s { text-decoration: none; border-radius: 3px; transition: background-color 0s; }
+.tw .tx s.hl { background: rgba(10,132,255,.38); }                                                                                   /* w:903 blended 0.38 of accent */
+.tw .tx p.cur { }
+.tw .bot { position: absolute; left: 0; right: 0; bottom: 0; height: 52px; background: #1d1d1d; border-radius: 0 0 16px 16px; }    /* spec bottom bar 52 */
+.tw .tm { position: absolute; left: 20px; top: 18px; font-size: 12px; font-variant-numeric: tabular-nums; color: #9f9f9f; }         /* w:364 12 pt mono digits, spec 159 */
+.tw .bt { position: absolute; display: flex; align-items: center; justify-content: center; color: #9c9c9c; cursor: default; }        /* spec enabled 156 */
+.tw .bt.off { color: #5c5c5c; }                                                                                                       /* spec disabled 92 */
+.tw .bt svg { fill: currentColor; pointer-events: none; }
+.tw .pl { width: 36px; height: 36px; top: 8px; }                                                                                     /* spec 36 x 36 */
+.tw .bk, .tw .fw { width: 30px; height: 30px; top: 11px; }                                                                            /* spec 30 x 30, 14 apart */
+.tw .sv { position: absolute; right: 20px; top: 14px; height: 24px; width: 94.5px; border-radius: 6px; background: #303030;
+  box-shadow: inset 0 0 0 .5px rgba(255,255,255,.12); text-align: center; line-height: 24px; color: #e5e5e5; cursor: default; }      /* spec Save 94.5 x 24, rounded rect */
+.tw .rz { position: absolute; }
+.tw .rz.e { right: -4px; top: 16px; bottom: 16px; width: 8px; cursor: ew-resize; }
+.tw .rz.s { bottom: -4px; left: 16px; right: 16px; height: 8px; cursor: ns-resize; }
+.tw .rz.w { left: -4px; top: 16px; bottom: 16px; width: 8px; cursor: ew-resize; }
+.tw .rz.se { right: -6px; bottom: -6px; width: 16px; height: 16px; cursor: nwse-resize; }
+/* the Voice popover: neutral dark Liquid Glass, unified arrow + body contour, Safari backdrop-filter safe */
+.tp { position: absolute; z-index: 30; width: 240px; transform-origin: 120px 0; font: 13px/16px Inter, -apple-system, system-ui, sans-serif; color: rgba(255,255,255,.88); user-select: none; -webkit-user-select: none; }
+.tp .tp-sh { position: absolute; left: 0; top: 0; pointer-events: none; filter: drop-shadow(0 10px 26px rgba(0,0,0,.5)); }
+.tp .tp-bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; background: rgba(44,44,44,.88);
+  -webkit-backdrop-filter: blur(24px) saturate(1.15); backdrop-filter: blur(24px) saturate(1.15); }
+.tp .tp-bd { position: absolute; left: 0; top: 0; pointer-events: none; }
+.tp .gl { position: relative; margin-top: 10.5px; padding: 6px; width: 240px; box-sizing: border-box; }
+.tp .hd { padding: 3px 8px 2px; height: 21px; box-sizing: border-box; font-size: 11px; font-weight: 600; color: rgba(255,255,255,.5); }
+.tp .rw { position: relative; height: 28px; border-radius: 6px; display: flex; align-items: center; }                               /* v: row 28, pill 6 */
+.tp .rw.hov { background: rgba(255,255,255,.1); }
+.tp .rw .ck { width: 14px; margin-left: 8px; margin-right: 6px; font-size: 11px; font-weight: 600; text-align: center; }           /* v: check x 8, 14 wide, gap 6 */
+.tp .rw .ls { position: absolute; right: 4px; top: 2px; width: 24px; height: 24px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,.55); }
+.tp .rw .ls.play { background: #0079ff; color: #fff; }                                                                               /* spec playing rgb(0,121,255), 1 frame */
+.tp .rw .ls svg { fill: currentColor; pointer-events: none; }
+.tp .rw .ls.play svg rect { animation: tlwv .9s ease-in-out infinite alternate; }
+.tp .rw .ls.play svg rect:nth-child(2) { animation-delay: .15s; } .tp .rw .ls.play svg rect:nth-child(3) { animation-delay: .3s; }
+.tp .rw .ls.play svg rect:nth-child(4) { animation-delay: .45s; } .tp .rw .ls.play svg rect:nth-child(5) { animation-delay: .6s; }
+@keyframes tlwv { from { opacity: 1; } to { opacity: .35; } }
+.tp .sp { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(255,255,255,.2); border-top-color: rgba(255,255,255,.75); box-sizing: border-box; animation: tlsp .8s linear infinite; }
+@keyframes tlsp { to { transform: rotate(360deg); } }
+/* Saving MP3… sheet (w:1001-1031), v3 */
+.tw .sh { position: absolute; left: 50%; top: 32px; width: 300px; margin-left: -150px; padding: 18px 20px; box-sizing: border-box; border-radius: 0 0 14px 14px; background: #2b2b2b;
+  box-shadow: 0 10px 30px rgba(0,0,0,.5), inset 0 0 0 1px #3a3a3a; z-index: 5; }
+.tw .sh .pb { margin-top: 10px; height: 6px; border-radius: 3px; background: #3a3a3a; overflow: hidden; }
+.tw .sh .pb i { display: block; height: 100%; width: 0; background: #0a84ff; }
+@media (hover: none) { .tp .rw.hov { background: none; } }

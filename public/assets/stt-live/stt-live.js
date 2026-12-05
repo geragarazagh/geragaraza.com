@@ -136,7 +136,7 @@
 
   // ---------- data
   const BASE = document.currentScript && document.currentScript.src ? document.currentScript.src : location.href;   // the block's files beside this script
-  const ICON = new URL('a/stt-icon.png', BASE).href;   // ~/.local/share/stt/docs/icon-dark.png
+  const ICON = new URL('a/stt-icon-dark.png', BASE).href;   // ~/.local/share/stt/docs/icon-dark.png (128x128 dark squircle)
   const MODEL_TITLE = 'Whisper';   // shared/models.swift: the title of whisper-large-v3-turbo, the rows' model
   const DAY = 86400000, TRASH_DAYS = 30;                              // shared/history.swift: trashDays 30
   const fmt = (s) => { s = Math.max(0, s); return `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`; };   // src length()
@@ -251,6 +251,7 @@
     // ---------- drawing (the whole window from the state; instant, as AppKit redraws)
     render() {
       const w = this.win, W = this.W, H = this.H;
+      if (window.MacAlert) window.MacAlert.close();
       const keepSearchFocus = document.activeElement && document.activeElement === this.searchInput;
       const caret = keepSearchFocus ? [this.searchInput.selectionStart, this.searchInput.selectionEnd] : null;
       const editFocus = document.activeElement && document.activeElement === this.edit ? [this.edit.selectionStart, this.edit.selectionEnd, this.edit.scrollTop] : null;
@@ -780,38 +781,24 @@
       if (a) a.click();
     }
 
-    // ---------- the alert (NSAlert as tools/alert.swift draws it: 260 pt, the app's icon, bold title, the message, two
-    // buttons side by side, the first given the rightmost and the default). Return is the default, Esc the cancel.
+    // ---------- the alert: shared macOS 27 Dark Mode Liquid Glass NSAlert (/assets/live-shared/alert/) ----------
     drawAlert(w) {
-      const A = this.alert, S = SPEC.alert, aw = S.w;
-      const box = px(el('div', 'sl-alert', w), { width: aw, left: (this.W - aw) / 2 });
-      box.setAttribute('role', 'alertdialog'); box.setAttribute('aria-label', A.title);
-      const icon = px(el('div', '', box), { position: 'absolute', left: S.icon[0], top: S.icon[1], width: S.icon[2], height: S.icon[2] });
-      icon.setAttribute('aria-hidden', 'true');
-      const img = el('img', '', icon); img.src = ICON; img.alt = ''; px(img, { width: S.icon[2], height: S.icon[2], display: 'block' });   // the app's icon (Dark), as NSAlert shows it
-      const tl = this.wrap(A.title, 13, aw - 44, 700).length;
-      text(box, 'sl-head', A.title, 13, 17, 22, S.titleCap, { width: aw - 44, whiteSpace: 'normal' });
-      const shift = (tl - 1) * 17;
-      const ml = A.msg ? this.wrap(A.msg, 13, aw - 44).length : 0;
-      if (A.msg) text(box, '', A.msg, 13, S.msgLine, 22, S.msgCap + shift, { width: aw - 44, whiteSpace: 'normal', color: 'rgba(255,255,255,.847)' });
-      const y = S.btnY + shift + (ml - 2) * S.msgLine;
-      const order = [...A.buttons].reverse();   // the first button stands at the right
-      order.forEach(([label, fn, kind], i) => {
-        const [x, bw] = S.btns[i];
-        const b = this.pushButton(box, label, x, y, false, () => { this.alert = null; this.render(); fn(); });
-        px(b, { width: bw, height: S.btnH, borderRadius: S.btnH / 2 + 'px', lineHeight: S.btnH + 'px', padding: 0 });
-        if (kind === 'default') b.classList.add('sl-default');
-        if (kind === 'destructive') b.style.color = 'rgb(255,69,58)';   // ak systemRed (destructive role). unmeasured
-      });
-      const h = y + S.btnH + 16;
-      px(box, { height: h, top: Math.round((this.H - h) / 3) });   // unmeasured: where it stands (NSAlert: above the middle)
-      // the keys go to the alert (Return, Esc) without a focus ring on a button: AppKit marks the default by its colour
-      box.tabIndex = -1; setTimeout(() => box.focus({ preventScroll: true }), 0);
-      box.addEventListener('keydown', (e) => {
-        e.stopPropagation();
-        const pick = e.key === 'Escape' ? A.buttons.find((b) => b[2] === 'cancel') : e.key === 'Enter' ? A.buttons.find((b) => b[2] === 'default') || A.buttons[0] : null;
-        if (pick) { e.preventDefault(); this.alert = null; this.render(); pick[1](); }
-      });
+      const A = this.alert;
+      const actionBtn = A.buttons.find((b) => b[2] !== 'cancel') || A.buttons[0];
+      const cancelBtn = A.buttons.find((b) => b[2] === 'cancel') || ['Cancel', () => {}, 'cancel'];
+      if (window.MacAlert && typeof window.MacAlert.show === 'function') {
+        window.MacAlert.show({
+          host: w,
+          icon: ICON,
+          title: A.title,
+          body: A.msg || '',
+          cancelLabel: cancelBtn[0],
+          actionLabel: actionBtn[0],
+          destructive: actionBtn[2] === 'destructive',
+          onCancel: () => { this.alert = null; this.render(); cancelBtn[1](); },
+          onAction: () => { this.alert = null; this.render(); actionBtn[1](); },
+        });
+      }
     }
 
     // ---------- page-wide keys while the window is in use; the browser's own menu never opens over it

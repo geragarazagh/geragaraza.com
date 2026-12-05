@@ -26,8 +26,8 @@
 .sl-t{position:absolute;white-space:pre;line-height:var(--lh);font-size:var(--fs)}
 .sl-sym{position:absolute;overflow:visible;fill:currentColor}
 /* Buttons draw themselves; nothing reacts to hover (macOS toolbar and list rows do not), presses are handled in JS. */
-.sl-win button{position:absolute;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;outline:none;-webkit-appearance:none;appearance:none}
-.sl-win button:focus-visible,.sl-row:focus-visible{box-shadow:0 0 0 3px rgba(26,169,255,.5)}
+.sl-win button:not(.ma-btn){position:absolute;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;outline:none;-webkit-appearance:none;appearance:none}
+.sl-win button:not(.ma-btn):focus-visible,.sl-row:focus-visible{box-shadow:0 0 0 3px rgba(26,169,255,.5)}
 /* Toolbar glass over the window (scene-dark.png: fill 44-47 over 28, a bright rim at the top of each capsule). */
 .sl-win .sl-glass{position:absolute;border-radius:999px;
   /* pic, a column through the trash button and the search field (2 px = 1 pt): 95 77 54 51 49 47 46 45 44 43 … 42 in the
@@ -88,7 +88,3 @@
 .sl-side .sl-srow .sl-pill{position:absolute;border-radius:var(--sl-spill-r)}
 .sl-side .sl-srow.sl-sel .sl-pill{background:var(--sl-ssel)}
 .sl-side .sl-srow.sl-sel.sl-sfocus .sl-pill{background:var(--sl-ssel-focus)}
-/* The alert over the window, dimming nothing (AppKit's NSAlert layout from tools/alert.swift). */
-.sl-alert{position:absolute;z-index:30;border-radius:var(--sl-alert-r);background:var(--sl-alert-bg);
-  box-shadow:inset 0 0 0 .5px rgba(255,255,255,.12);outline:none}   /* no outer shadow: unmeasured, none drawn */
-.sl-alert .sl-amsg{position:absolute;white-space:pre-wrap;overflow-wrap:anywhere;text-align:center}
