@@ -1,0 +1,37 @@
+/* Unwindow live block, round 3 (Opus 5.5, 2026-12-05). The scene: a black desktop, empty macOS 27 windows dealt at random and
+   Unwindow's own window. Every number: uw-spec.js (sources there). Units are pt = CSS px of the drawn Mac. */
+@font-face{font-family:"Inter STT";src:url(/assets/stt-live/a/inter-stt.woff2) format("woff2");font-weight:100 900;font-display:block}
+[data-unwindow-live]{position:relative;margin:calc(var(--f,32px)*.9) 0 0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.uw-room{position:relative;background:#000;touch-action:manipulation}
+.uw-stage{position:absolute;left:0;top:0;transform-origin:0 0;font-family:"Inter STT",sans-serif;-webkit-font-smoothing:antialiased;
+  cursor:default;isolation:isolate;font-optical-sizing:auto}
+.uw-foreign .uw-stage,.uw-foreign .uw-stage *{cursor:image-set(url(/assets/stt-live/a/cur-arrow.png) 2x) 7 7,default}
+.uw-w{position:absolute;transform-origin:50% 50%}
+.uw-w.uw-gone{visibility:hidden}
+/* the measured shadow (black with alpha, 9-slice: 64 pt outside the frame, 40 inside) and the 0.5 pt outline in it */
+.uw-sh{position:absolute;inset:-64px;border:104px solid transparent;border-image:url(a/stub-shadow-inactive.png) 208/104px stretch;pointer-events:none}
+.uw-key>.uw-sh{border-image-source:url(a/stub-shadow-key.png)}
+.uw-body{position:absolute;inset:0;border-radius:16px;overflow:hidden;background:rgb(41,41,41)}
+.uw-stub .uw-bar{position:absolute;left:0;top:0;right:0;height:32px;background:rgb(49,49,49);box-shadow:0 .5px 0 rgb(56,56,56)}
+.uw-rim{position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.10);pointer-events:none}
+/* Unwindow's window: fill 28, rim 50, transparent title bar */
+.uw-panel .uw-body{background:rgb(28,28,28)}
+.uw-panel .uw-rim{box-shadow:inset 0 0 0 1px rgba(255,255,255,.097)}
+.uw-panel .uw-bar{position:absolute;left:0;top:0;right:0;height:32px}
+.uw-t{position:absolute;white-space:nowrap;line-height:1.2109;pointer-events:none}
+.uw-icon{position:absolute;background:url(a/uw-icon.png) 0 0/100% 100% no-repeat}
+.uw-bez{position:absolute;background:rgb(45,45,45);touch-action:none;-webkit-tap-highlight-color:transparent}
+.uw-bez.uw-down{background:rgb(66,66,66)}
+.uw-scb.uw-on,.uw-scb.uw-on.uw-down{background:rgb(14,124,254)}
+.uw-scb.uw-on .uw-t{color:#fff!important}
+.uw-chev{position:absolute;background:url(a/uw-chevrons.png) 0 0/100% 100% no-repeat;opacity:.886}
+/* the pop-up's menu: Merum's measured glass, corner 11, rows 24, highlight (0,121,255) */
+.uw-menu{position:absolute;outline:none;background:var(--uw-mveil);-webkit-backdrop-filter:var(--uw-mglass);backdrop-filter:var(--uw-mglass);
+  box-shadow:0 0 0 .5px rgb(6,6,6),inset 0 .5px 0 rgba(255,255,255,.12),0 1px 4px rgba(0,0,0,.25);touch-action:none}
+.uw-mi{position:absolute;left:0;right:0}
+.uw-mhl{position:absolute;top:0;bottom:0;background:rgb(0,121,255);opacity:0}
+.uw-mi.uw-hi .uw-mhl{opacity:1}
+.uw-mi.uw-hi .uw-t{color:#fff!important}
+.uw-mcheck{position:absolute;top:0;background:url(a/uw-check.png) 0 0/100% 100% no-repeat}
+.uw-mi.uw-hi .uw-mcheck{filter:brightness(1.12)}
+.uw-msep{position:absolute;height:1px;background:rgba(255,255,255,.137)}

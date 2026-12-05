@@ -3,7 +3,9 @@
 // 2 px per pt). Pictures: tl.css + tl/*.png. Usage:
 //   const tl = MacTrafficLights.create(titleBarEl, { close: () => …, minimize: false, zoom: false, active: true });
 //   a function = the button works and calls it on release inside; false = drawn disabled (grey, presses, does nothing);
-//   null / absent = not drawn. at: {x, y} = the close button's top-left in the title bar (default 9, 9: a titled window's
+//   null / absent = not drawn. instant: true = the glyphs come in the frame the pointer enters the group and go in the frame
+//   it leaves (no 0.30 s hold, no fade): a block's departure where a visitor sweeps across many windows (Unwindow round 3,
+//   his word 2026-12-05 «туда-сюда вожу, а оно с задержкой»); default false = AppKit's measured timing. at: {x, y} = the close button's top-left in the title bar (default 9, 9: a titled window's
 //   32 pt bar; a window with a toolbar measures its own, e.g. STT's 19, 19). tl.setActive(bool), tl.setEdited(bool).
 // What it does, as AppKit does (spec §3-§6): the pointer over the group's frame (first to last button, 14 pt tall) fades
 // every enabled button's glyph in at once; leaving it, they fade out 0.30 s later. A press grows the button to 16/14 on a
@@ -77,6 +79,12 @@
     const anims = [];
     const glyphs = (show) => {
       if (show === hot) return; hot = show;
+      if (opts.instant) {
+        for (const a of anims.splice(0)) a.cancel();
+        const key = root.classList.contains('mtl-on');
+        for (const o of btns) if (o.on) { o.hov.style.opacity = show ? '1' : ''; o.base.style.opacity = show && !key ? '0' : ''; }
+        root.classList.toggle('mtl-hot', show); return;
+      }
       for (const a of anims.splice(0)) { try { a.commitStyles(); } catch (_) {} a.cancel(); }   // commitStyles throws on a hidden (closed) window: then from the table's start
       const key = root.classList.contains('mtl-on');
       for (const o of btns) if (o.on) {
@@ -89,7 +97,7 @@
       root.classList.toggle('mtl-hot', show);
     };
     const enter = () => { clearTimeout(hideT); glyphs(true); };
-    const leave = () => { clearTimeout(hideT); hideT = setTimeout(() => { if (!press) glyphs(false); }, SPEC.hideAfter); };
+    const leave = () => { clearTimeout(hideT); if (opts.instant) { if (!press) glyphs(false); return; } hideT = setTimeout(() => { if (!press) glyphs(false); }, SPEC.hideAfter); };
     group.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') enter(); });
     group.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !press) leave(); });
 
@@ -143,7 +151,7 @@
     }
     const ctl = {
       root, buttons: Object.fromEntries(btns.map((o) => [o.name, o.b])),
-      setActive(v) { root.classList.toggle('mtl-on', !!v); for (const o of btns) if (!hot || v) o.base.style.opacity = ''; for (const a of anims) if (a.effect.target.classList.contains('mtl-base')) a.cancel(); },
+      setActive(v) { root.classList.toggle('mtl-on', !!v); for (const o of btns) if (!hot || v) o.base.style.opacity = ''; else if (opts.instant && o.on) o.base.style.opacity = '0'; for (const a of anims) if (a.effect.target.classList.contains('mtl-base')) a.cancel(); },
       setEdited(v) { root.classList.toggle('mtl-edited', !!v); },
       // drop every hover and press state at once (the window closed or went away)
       reset() {
