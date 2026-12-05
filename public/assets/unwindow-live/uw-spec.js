@@ -1,18 +1,43 @@
-// Unwindow live block, round 3 (from round 2): every number of the block in one place (Opus 5.5, 2026-12-05). Sources, each with its
-// frames: his = ../../round2/rec-2026-12-05/spec.json (his recording of Unwindow's window, 2026-12-05); vm = ../../round2/rec-vm2/spec.json
-// (an empty NSWindow in the macOS 27 test machine); press = ../../rec-vm/spec.json (Unwindow's press and return, test
-// machine); src = ~/.local/share/unwindow/app/{main,window,yellow}.swift. Nothing here is from memory.
+// Unwindow live block, round 4 (Gemini 4 Neon, 2026-12-05; from round 3 by Opus 5.5): every number of the block in one
+// place. Sources, each with its frames: his = ../../round2/rec-2026-12-05/spec.json (his recording of Unwindow's window,
+// 2026-12-05); vm = ../../round2/rec-vm2/spec.json (an empty NSWindow in the macOS 27 test machine); press = ../../rec-vm/spec.json
+// (Unwindow's press and return, test machine); apps = CGWindowListCopyWindowInfo on clean macOS 27.2 (26B123, 1728x1117 pt,
+// pxl-27 clone, 2026-12-05) + his apps measured in the same VM (Merum, STT, TTS, Retyper's plain-text TextEdit);
+// src = ~/.local/share/unwindow/app/{main,window,yellow}.swift. Nothing here is from memory.
 window.UW_SPEC = {
-  // The scene in pt (1 pt = 1 CSS px at k = 1): a black desktop, Unwindow's own window exactly in its middle, in front, key.
-  // Round 3 (his word 2026-12-05): the stub windows are dealt anew on every load by uw-live.js deal(): a random grid, random
-  // sizes, random order, inside these rules (all checked on the drawn page by tools/deals.mjs over 200 seeded loads):
-  //   every stub inside the scene; none over Unwindow's rows (its window from `guard` pt down: Shortcut and Minimize
-  //   Button); every stub's lights under no window; every stub keeps a free part of `free` of its area (and at least
-  //   `freeMin` pt²) besides its lights, with a free `spot` pt that a press reaches; every stub overlaps another window;
-  //   the pile reaches within `edge` pt of all four sides.
-  scene: { W: 900, H: 600 },
-  deal: { n: [11, 15], cols: [3, 5], rows: [2, 4], w: [150, 440], h: [100, 300], aspect: [0.42, 1.25], tries: 60,
-    guard: 140, lightsPad: 5, free: 0.16, freeMin: 3200, spot: [36, 24], edge: 24, apps: ['A', 'B', 'C', 'D'] },
+  // The scene in true macOS pt, scaled uniformly by ONE consistent factor K (both Unwindow's 340 x 251 settings panel and
+  // every real app window in the pile): on desktop K = scale (0.60 -> 1440 px shows 2400 pt wide, his 1728 px MacBook Pro
+  // shows 2880 pt wide); on narrow/phone screens the stage width floors at minW (1120 pt -> 393 px phone gets K = 0.351).
+  // Height H = 1280 pt with spill [84, 50] pt: at K = 0.60, top spills 50 px (overlapping ~16 px of p.lead), bottom spills
+  // 30 px (crowding right up to Download for Mac while leaving Download, brew copy and GitHub 100 % clickable on every seed).
+  scene: { scale: 0.64, minW: 1080, maxW: 3000, H: 1220, spill: [80, 48] },
+  // Real default new-window sizes [app, w, h] in pt measured on clean macOS 27.2 (1728 x 1117 pt):
+  catalog: [
+    ['Calendar',         1140, 598],
+    ['Disk Utility',     1099, 518],
+    ['Weather',          1048, 640],
+    ['Clock',            1024, 768],
+    ['Safari',           1024, 678],
+    ['Notes',            1002, 660],
+    ['Font Book',        1000, 650],
+    ['Console',           992, 496],
+    ['Activity Monitor',  960, 858],
+    ['Merum',             926, 606],
+    ['Finder',            920, 436],
+    ['Terminal',          860, 499],
+    ['STT',               780, 520],
+    ['System Settings',   740, 625],
+    ['Reminders',         736, 598],
+    ['Dictionary',        690, 628],
+    ['Contacts',          680, 620],
+    ['TextEdit',          656, 422],   // stock plain-text (Retyper VM)
+    ['TextEdit',          586, 488],   // default rich-text (pxl-27)
+    ['TTS',               552, 420],
+    ['Calculator',        230, 408],
+  ],
+  deal: {
+    maxWRatio: 0.92, bleedR: 72, tries: 75, lightsPad: 6, free: 0.06, freeMin: 14000, spot: [68, 44], edge: 48,
+  },
 
   // The empty standard window (vm look, appkit): title bar 32 (fill 49) with a 0.5 pt line 56 under it, content 41, 1 pt
   // rim white 0.10 inside, corner 16; the shadow is the measured alpha, 9-slice (vm shadow.pngs): 64 pt outside, 40 inside.

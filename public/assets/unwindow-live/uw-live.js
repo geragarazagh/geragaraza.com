@@ -1,12 +1,10 @@
-// Unwindow live block, round 3 (Opus 5.5, 2026-12-05, from round 2 and his review the same day). One function: Unwindow
-// hides every window at once and leaves the bare desktop. The scene: empty macOS 27 windows dealt at random on every load
-// (deal() below: a random grid, sizes and order, inside the rules in uw-spec.js), fixed once dealt (not moved or resized),
-// and Unwindow's own window exactly in the middle, in front, with the two rows it keeps (his word 2026-12-05): Shortcut
-// (records a key; pressing it clears) and Minimize Button (which modifiers make a click on any window's yellow light
-// clear). A plain click on yellow hides that one window; red closes it; green is drawn and inert. A stub once gone stays
-// gone; only Unwindow's own window comes back by itself, after 2 s. Every response starts in the pointer handler that
-// caused it (his «туда-сюда вожу, а оно с задержкой»). Numbers: uw-spec.js; the chain tree, departures and sources:
-// NOTES.md. Loaded after the shared traffic lights (MacTrafficLights).
+// Unwindow live block, round 4 (Gemini 4 Neon, 2026-12-05; from round 3 by Opus 5.5). One function: Unwindow hides every
+// window at once and leaves the bare desktop. The scene: a full-width cluttered pile of real app-sized empty macOS 27
+// windows dealt anew on every load (deal() below, rules in uw-spec.js), spanning edge to edge and spilling slightly over
+// the page margins and adjacent text so it gets in the way like a real desktop, with Unwindow's own window centred in front
+// (floating above the stubs so clicking a large stub behind the centre brings it above every other stub and makes it key
+// without burying Unwindow's controls). Shortcut and Minimize Button, lights, instant response and timings unchanged from
+// round 3. Numbers: uw-spec.js; loaded after the shared traffic lights (MacTrafficLights).
 (() => {
   'use strict';
   const S = window.UW_SPEC, TL = window.MacTrafficLights;
@@ -14,67 +12,116 @@
   const q = new URLSearchParams(location.search);
   const T = S.TIMING, W = S.win, D = S.deal, SC0 = S.scene;
 
-  // ---------- the deal: stub windows thrown at random over the scene, back to front, each new one kept only if every rule
-  // still holds (uw-spec.js deal). A seeded generator (mulberry32) so a check can repeat a load: ?seed=N.
+  // ---------- the deal: real default macOS 27 app windows (uw-spec.js catalog) thrown across the full width in true macOS
+  // pt, then scaled uniformly with Unwindow's 340 x 251 panel by one factor K. Seeded (mulberry32): ?seed=N repeats a load.
   const rng = (a) => () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-  function deal(seed) {
+  function deal(seed, widthArg) {
     const R = rng(seed), rr = (a, b) => a + (b - a) * R(), ri = (a, b) => Math.floor(rr(a, b + 1));
-    const WW = SC0.W, HH = SC0.H, px0 = Math.round((WW - W.w) / 2), py0 = (HH - W.h) / 2;   // Unwindow's window: the exact middle
-    const panel = [px0, py0, W.w, W.h], guard = [px0, py0 + D.guard, W.w, W.h - D.guard];
+    const vw0 = widthArg || document.documentElement.clientWidth || 1440;
+    const WW = Math.max(SC0.minW, Math.min(SC0.maxW, Math.round(vw0 / SC0.scale))), HH = SC0.H;
+    const px0 = Math.round((WW - W.w) / 2), py0 = Math.round((HH - W.h) / 2);   // Unwindow's window: the exact middle
+    const panel = [px0, py0, W.w, W.h];
+    const bleedR = D.bleedR;
+    const nMin = WW >= 2500 ? 22 : WW >= 2000 ? 20 : WW >= 1500 ? 16 : 13, nMax = nMin + 4;
     const hit = (a, b) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
     const lights = (r) => [r[0] + 9 - D.lightsPad, r[1] + 9 - D.lightsPad, 60 + 2 * D.lightsPad, 14 + 2 * D.lightsPad];
-    const inR = (x, y, r) => x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3];
-    // the part of window i that no window above it (j > i, and Unwindow's on top of all) covers, exactly (the rectangles cut
-    // into cells at every edge), less its lights with their pictures' 4 pt overhang (68 x 22: a press there goes to a light,
-    // which does not bring a window forward), pt²; and a spot
-    // `spot` pt free of every window above, a press target clear of the lights
-    const above = (ws, i) => { const r = ws[i], out = [];
-      for (const o of ws.slice(i + 1).concat([panel])) { const x0 = Math.max(r[0], o[0]), y0 = Math.max(r[1], o[1]), x1 = Math.min(r[0] + r[2], o[0] + o[2]), y1 = Math.min(r[1] + r[3], o[1] + o[3]); if (x1 > x0 && y1 > y0) out.push([x0, y0, x1, y1]); }
-      return out; };
-    const free = (ws, i) => { const r = ws[i], cut = above(ws, i);
+    const clipVis = (r) => {
+      const x0 = Math.max(0, r[0]), y0 = Math.max(0, r[1]), x1 = Math.min(WW, r[0] + r[2]), y1 = Math.min(HH, r[1] + r[3]);
+      return [x0, y0, Math.max(0, x1 - x0), Math.max(0, y1 - y0)];
+    };
+    const above = (ws, i) => {
+      const r = clipVis(ws[i]), out = [];
+      for (const o of ws.slice(i + 1).concat([panel])) {
+        const x0 = Math.max(r[0], o[0]), y0 = Math.max(r[1], o[1]), x1 = Math.min(r[0] + r[2], o[0] + o[2]), y1 = Math.min(r[1] + r[3], o[1] + o[3]);
+        if (x1 > x0 && y1 > y0) out.push([x0, y0, x1, y1]);
+      }
+      return out;
+    };
+    const free = (ws, i) => {
+      const r = clipVis(ws[i]), cut = above(ws, i);
       const xs = [...new Set([r[0], r[0] + r[2], ...cut.flatMap((c) => [c[0], c[2]])])].sort((a, b) => a - b);
       const ys = [...new Set([r[1], r[1] + r[3], ...cut.flatMap((c) => [c[1], c[3]])])].sort((a, b) => a - b);
       let a = 0;
-      for (let u = 0; u < xs.length - 1; u++) for (let v = 0; v < ys.length - 1; v++) { const mx = (xs[u] + xs[u + 1]) / 2, my = (ys[v] + ys[v + 1]) / 2;
-        if (!cut.some((c) => mx > c[0] && mx < c[2] && my > c[1] && my < c[3])) a += (xs[u + 1] - xs[u]) * (ys[v + 1] - ys[v]); }
-      return a - 68 * 22; };
-    const spot = (ws, i) => { const r = ws[i], cut = above(ws, i), [sw, sh] = D.spot, L = lights(r);
-      for (let y = r[1]; y + sh <= r[1] + r[3]; y += 6) for (let x = r[0]; x + sw <= r[0] + r[2]; x += 6) {
+      for (let u = 0; u < xs.length - 1; u++) for (let v = 0; v < ys.length - 1; v++) {
+        const mx = (xs[u] + xs[u + 1]) / 2, my = (ys[v] + ys[v + 1]) / 2;
+        if (!cut.some((c) => mx > c[0] && mx < c[2] && my > c[1] && my < c[3])) a += (xs[u + 1] - xs[u]) * (ys[v + 1] - ys[v]);
+      }
+      return a - 68 * 22;
+    };
+    const spot = (ws, i) => {
+      const r = clipVis(ws[i]), cut = above(ws, i), [sw, sh] = D.spot, L = lights(ws[i]);
+      for (let y = r[1]; y + sh <= r[1] + r[3]; y += 14) for (let x = r[0]; x + sw <= r[0] + r[2]; x += 14) {
         const q = [x, y, sw, sh]; if (hit(q, L)) continue;
-        if (!cut.some((c) => x < c[2] && c[0] < x + sw && y < c[3] && c[1] < y + sh)) return true; }
-      return false; };
-    const okFree = (ws, i) => { const f = free(ws, i); return f >= D.freeMin && f >= D.free * ws[i][2] * ws[i][3] && spot(ws, i); };
-    for (let attempt = 0; attempt < 400; attempt++) {
-      const n = ri(D.n[0], D.n[1]), cols = ri(D.cols[0], D.cols[1]), rows = ri(D.rows[0], D.rows[1]);
-      const cells = []; for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) cells.push([(c + 0.5) * WW / cols, (r + 0.5) * HH / rows]);
+        if (!cut.some((c) => x < c[2] && c[0] < x + sw && y < c[3] && c[1] < y + sh)) return true;
+      }
+      return false;
+    };
+    const okFree = (ws, i) => {
+      const v = clipVis(ws[i]), f = free(ws, i);
+      return f >= D.freeMin && f >= D.free * v[2] * v[3] && spot(ws, i);
+    };
+    const elig = S.catalog.filter(([, w]) => w <= WW * D.maxWRatio);
+    // fallback pool of medium real apps (never repeat tiny Calculator on fallback)
+    const fallbackElig = elig.filter(([app, w]) => app !== 'Calculator' && w <= 780);
+    for (let attempt = 0; attempt < 200; attempt++) {
+      const n = ri(nMin, nMax), cols = WW >= 1900 ? ri(5, 6) : 4, rows = ri(3, 4);
+      const cells = []; for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) cells.push([c, r]);
       for (let i = cells.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [cells[i], cells[j]] = [cells[j], cells[i]]; }
-      const ws = [];
+      // Sample n real macOS 27 default app windows (at most 1 Calculator, at most 2 of any other app), loosely ordered
+      // back-to-front by area with chaotic jitter
+      const deck = [], counts = {};
       for (let k = 0; k < n; k++) {
+        let pick = elig[0];
+        for (let q = 0; q < 24; q++) {
+          pick = elig[Math.floor(R() * elig.length)];
+          const lim = pick[0] === 'Calculator' ? 1 : 2;
+          if ((counts[pick[0]] || 0) < lim) break;
+        }
+        counts[pick[0]] = (counts[pick[0]] || 0) + 1;
+        deck.push({ app: pick[0], w: pick[1], h: pick[2], score: pick[1] * pick[2] * rr(0.65, 1.45) });
+      }
+      deck.sort((a, b) => b.score - a.score);
+      // Anchor four distinct early windows organically near L/R/T/B so the pile spans every edge without flat walls
+      const anchors = {}, sides = ['L', 'R', 'T', 'B'], pool = Array.from({ length: Math.min(8, n) }, (_, i) => i);
+      for (let i = sides.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [sides[i], sides[j]] = [sides[j], sides[i]]; }
+      for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+      sides.forEach((s, i) => { anchors[pool[i]] = s; });
+      const ws = [], apps = [];
+      for (let k = 0; k < n; k++) {
+        const anc = anchors[k];
         for (let t = 0; t < D.tries; t++) {
-          // sizes from small to big, skewed so a few are large; the cell's centre thrown up to half a cell off
-          const w = Math.round(D.w[0] + (D.w[1] - D.w[0]) * Math.pow(R(), 1.4));
-          const h = Math.round(Math.min(D.h[1], Math.max(D.h[0], w * rr(D.aspect[0], D.aspect[1]))));
-          const c = k < cells.length && t < D.tries / 2 ? cells[k] : [rr(0, WW), rr(0, HH)];
-          const x = Math.round(Math.min(WW - w, Math.max(0, c[0] + rr(-0.5, 0.5) * WW / cols - w / 2)));
-          const y = Math.round(Math.min(HH - h, Math.max(0, c[1] + rr(-0.5, 0.5) * HH / rows - h / 2)));
+          const item = t < D.tries - 20 ? deck[k] : fallbackElig[Math.floor(R() * fallbackElig.length)];
+          const app = Array.isArray(item) ? item[0] : item.app;
+          const w = Array.isArray(item) ? item[1] : item.w;
+          const h = Array.isArray(item) ? item[2] : item.h;
+          const xMax = Math.min(WW - 120, WW + bleedR - w), yMax = HH - h;
+          if (xMax < 0 || yMax < 0) continue;
+          const useCell = k < cells.length && t < Math.floor(D.tries / 2);
+          const ux = useCell ? Math.min(1, Math.max(0, (cells[k][0] + rr(0, 1)) / cols)) : R();
+          const vy = useCell ? Math.min(1, Math.max(0, (cells[k][1] + rr(0, 1)) / rows)) : R();
+          let x = Math.round(ux * xMax), y = Math.round(vy * yMax);
+          if (anc === 'L') x = Math.round(rr(0, 28));
+          else if (anc === 'R') x = Math.round(Math.min(xMax, Math.max(0, WW - w + rr(-20, bleedR))));
+          else if (anc === 'T') y = Math.round(rr(0, 28));
+          else if (anc === 'B') y = Math.round(Math.max(0, HH - h - rr(0, 28)));
           const r = [x, y, w, h];
-          if (hit(r, guard) || hit(lights(r), panel)) continue;
+          if (hit(lights(r), panel)) continue;
           if (ws.some((o) => hit(r, lights(o)))) continue;
           const next = ws.concat([r]);
-          if (!okFree(next, next.length - 1) || ws.some((_, i) => !okFree(next, i))) continue;
-          ws.push(r); break;
+          if (!okFree(next, next.length - 1)) continue;
+          let bad = false;
+          for (let i = 0; i < ws.length; i++) if (hit(ws[i], r) && !okFree(next, i)) { bad = true; break; }
+          if (bad) continue;
+          ws.push(r); apps.push(app); break;
         }
       }
-      if (ws.length < D.n[0] - 1) continue;
+      if (ws.length < nMin) continue;
       const all = ws.concat([panel]);
       if (!ws.every((r, i) => all.some((o, j) => j !== i && hit(r, o)))) continue;                 // every stub overlaps another
       const e = D.edge;
       if (Math.min(...ws.map((r) => r[0])) > e || Math.max(...ws.map((r) => r[0] + r[2])) < WW - e
-        || Math.min(...ws.map((r) => r[1])) > e || Math.max(...ws.map((r) => r[1] + r[3])) < HH - e) continue;   // the whole scene
-      // apps: three or four, each with two windows at least (what ⌥-click minimises together, what Unwindow hides together)
-      const na = ri(3, 4), apps = ws.map((_, i) => D.apps[i % na]);
-      for (let i = apps.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [apps[i], apps[j]] = [apps[j], apps[i]]; }
-      return { W: WW, H: HH, panel: [px0, py0], wins: ws.map((r, i) => [...r, apps[i]]), seed, attempt };
+        || Math.min(...ws.map((r) => r[1])) > e || Math.max(...ws.map((r) => r[1] + r[3])) < HH - e) continue;   // spans all four edges
+      return { W: WW, H: HH, spill: SC0.spill, nRange: [nMin, nMax], panel: [px0, py0], wins: ws.map((r, i) => [...r, apps[i]]), seed, attempt };
     }
     return null;
   }
@@ -87,21 +134,22 @@
   const onMac = /Mac/.test(navigator.platform || navigator.userAgent) && !touchOnly;
   const now = () => performance.now();
 
-  // ---------- the room: the scene at the drawn Mac's points, scaled as one picture to the column on a narrow screen
+  // ---------- the room: full viewport width (overflow-x: clip), transparent so vertical spill overlaps lead text cleanly
   const room = el('div', 'uw-room', mount); if (!onMac) room.classList.add('uw-foreign');
   const stage = px(el('div', 'uw-stage', room), { width: L.W, height: L.H });
   stage.setAttribute('role', 'application'); stage.setAttribute('aria-label', 'Unwindow on a Mac desktop with ' + L.wins.length + ' windows'); room.dataset.seed = seed0;
-  let K = 1;
+  let K = SC0.scale;
   const layout = () => {
     const vw = document.documentElement.clientWidth;
-    K = Math.min(1, (vw - 32) / L.W);
-    // centred on the page, not on the text column (the scene is wider than the column at a desktop width, as STT's window)
+    K = Math.min(SC0.scale, vw / L.W);
     const mr = mount.getBoundingClientRect();
-    px(room, { height: L.H * K, width: L.W * K, left: Math.round((vw - L.W * K) / 2 - mr.left) });
+    const flowH = (L.H - L.spill[0] - L.spill[1]) * K;
+    px(room, { height: flowH, width: vw, left: -mr.left });
+    const sl = (vw - L.W * K) / 2, st = -L.spill[0] * K;
     stage.style.transform = K < 1 ? `scale(${K})` : '';
-    // the stage on whole device pixels (a centred room can start at a fraction: every 0.5 and 1 pt line would blur)
+    // the stage on whole device pixels (avoids blurring 0.5 and 1 pt lines)
     const d = devicePixelRatio || 1, r = room.getBoundingClientRect(), Y = r.top + scrollY, sn = (v) => Math.round(v * d) / d - v;
-    px(stage, { left: sn(r.left), top: sn(Y) });
+    px(stage, { left: sl + sn(r.left + sl), top: st + sn(Y + st) });
     if (menu) closeMenu(true);
   };
 
@@ -154,9 +202,14 @@
   P.tl = TL.create(pbar, { close: () => closeWin(P), active: true, instant: true });   // src: minimise and zoom hidden
 
   // ---------- stacking and the key window (AppKit: a press in a window brings it forward and makes it key; a press on its
-  // lights does not; a press on the desktop leaves no window key)
+  // lights does not; a press outside any window leaves none key. Unwindow's panel floats above the stubs so large windows
+  // behind the centre can never bury its controls, while still resigning key when a stub is clicked.)
   let order = wins.slice(), key = P;
-  const restack = () => order.forEach((o, i) => { o.el.style.zIndex = i + 1; });
+  const restack = () => {
+    let z = 1;
+    for (const o of order) if (o !== P) o.el.style.zIndex = z++;
+    P.el.style.zIndex = order.length + 2;
+  };
   const setKey = (o) => {
     if (key === P && o !== P) cancelRecording();   // src windowDidResignKey
     key = o;
@@ -242,9 +295,8 @@
   document.addEventListener('pointerdown', (e) => {
     if (menu && menu.box.contains(e.target)) return;
     if (isUnwindowClick(e)) { e.preventDefault(); e.stopImmediatePropagation(); swallowUntil = now() + 1500; clear('click'); return; }
-    if (!stage.contains(e.target)) return;
     const o = winOf(e.target);
-    if (!o) { setKey(null); return; }                                      // the desktop
+    if (!o) { setKey(null); return; }                                      // desktop or page outside any window
     if (o.gone) return;
     if (!(e.target.closest && e.target.closest('.mtl-g'))) front(o);
   }, true);
