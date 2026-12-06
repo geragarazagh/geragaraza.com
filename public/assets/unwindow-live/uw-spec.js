@@ -1,16 +1,15 @@
-// Unwindow live block, round 4 (Gemini 4 Neon, 2026-12-05; from round 3 by Opus 5.5): every number of the block in one
+// Unwindow live block, round 6 (2026-12-06; round 4 by Gemini 4 Neon, from round 3 by Opus 5.5): every number of the block in one
 // place. Sources, each with its frames: his = ../../round2/rec-2026-12-05/spec.json (his recording of Unwindow's window,
 // 2026-12-05); vm = ../../round2/rec-vm2/spec.json (an empty NSWindow in the macOS 27 test machine); press = ../../rec-vm/spec.json
 // (Unwindow's press and return, test machine); apps = CGWindowListCopyWindowInfo on clean macOS 27.2 (26B123, 1728x1117 pt,
 // pxl-27 clone, 2026-12-05) + his apps measured in the same VM (Merum, STT, TTS, Retyper's plain-text TextEdit);
 // src = ~/.local/share/unwindow/app/{main,window,yellow}.swift. Nothing here is from memory.
 window.UW_SPEC = {
-  // The scene in true macOS pt, scaled uniformly by ONE consistent factor K (both Unwindow's 340 x 251 settings panel and
-  // every real app window in the pile): on desktop K = scale (0.60 -> 1440 px shows 2400 pt wide, his 1728 px MacBook Pro
-  // shows 2880 pt wide); on narrow/phone screens the stage width floors at minW (1120 pt -> 393 px phone gets K = 0.351).
-  // Height H = 1280 pt with spill [84, 50] pt: at K = 0.60, top spills 50 px (overlapping ~16 px of p.lead), bottom spills
-  // 30 px (crowding right up to Download for Mac while leaving Download, brew copy and GitHub 100 % clickable on every seed).
-  scene: { scale: 0.64, minW: 1080, maxW: 3000, H: 1220, spill: [80, 48] },
+  // The scene at 1 CSS px = 1 pt, as the window is on his Mac in Safari at 100 % (since round 5, his review of round 4: «it must be
+  // bigger… I can't even hit it»); only a screen narrower than Unwindow's window and two gutters scales it down. flow: the
+  // height the block holds in the page, Unwindow's window in its middle: high enough that the window is on the first screen
+  // and its menu fits under the pop-up (1728 x 1027, his Safari: panel centre ≈ 560, menu bottom ≈ 925).
+  scene: { flow: 480, flowNarrow: 460 },
   // Real default new-window sizes [app, w, h] in pt measured on clean macOS 27.2 (1728 x 1117 pt):
   catalog: [
     ['Calendar',         1140, 598],
@@ -35,9 +34,18 @@ window.UW_SPEC = {
     ['TTS',               552, 420],
     ['Calculator',        230, 408],
   ],
-  deal: {
-    maxWRatio: 0.92, bleedR: 72, tries: 75, lightsPad: 6, free: 0.06, freeMin: 14000, spot: [68, 44], edge: 48,
-  },
+  // the deal (not macOS numbers, layout choices, pt). narrow = the page width under which the phone's set is used; low = a
+  // window's top at least this far above the block's bottom; tries per window. allow = how far the windows set to cross text go into a line
+  // (x pt in from its end; y a share of its height, from above or below: at 0.43 a line loses at most its descenders and
+  // the foot of its letters, or the tops of its capitals); rise = how far above the lead's last line a top may be; cross =
+  // those windows, on every load; count (phone) or per (one window per so many pt of width, ± 2, at least `least`); resize = the share not at
+  // their default size; min / max = a window's size limits (wide max: a share of the page's width, a height); k = the
+  // phone's shrink of an app's size; sx, sy = the heap's spread round Unwindow's window (sx a share of the width); spread =
+  // the share thrown anywhere across; settle = where one that would rise too high settles; off = the share of its width a
+  // window may hang off a side; apart = no two title bars this close; lit = at least so many yellow lights in sight.
+  deal: { narrow: 700, gutter: 16, low: 40, tries: 240,
+    wide: { allow: { x: 40, y: 0.43 }, rise: 24, cross: ['under', 'above', 'above', 'side', 'side'], per: 105, least: 9, resize: 0.58, min: [300, 190], max: [0.6, 660], sx: 0.23, sy: 150, spread: 0.2, settle: 150, off: 0.32, apart: [44, 30], lit: 5 },
+    phone: { allow: { x: 22, y: 0.4 }, rise: 12, cross: ['under', 'above'], count: [10, 13], k: [0.26, 0.44], min: [150, 110], max: [290, 300], sx: 0.3, sy: 140, spread: 0.3, settle: 100, off: 0.35, apart: [26, 24], lit: 3 } },
 
   // The empty standard window (vm look, appkit): title bar 32 (fill 49) with a 0.5 pt line 56 under it, content 41, 1 pt
   // rim white 0.10 inside, corner 16; the shadow is the measured alpha, 9-slice (vm shadow.pngs): 64 pt outside, 40 inside.

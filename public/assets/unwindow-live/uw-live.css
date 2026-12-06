@@ -1,12 +1,14 @@
-/* Unwindow live block, round 4 (Gemini 4 Neon, 2026-12-05; from round 3 by Opus 5.5). Full-width cluttered pile of real
-   app-sized macOS 27 windows spilling slightly over page margins and adjacent text, with Unwindow's own window centred in
-   front. Every number: uw-spec.js (sources there). Units are pt = CSS px of the drawn Mac. */
+/* Unwindow live block, round 6 (2026-12-06; round 4 by Gemini 4 Neon, from round 3 by Opus 5.5). A heap of empty macOS 27
+   windows over the page, Unwindow's window at its real size in front. Everything of the page lies under the windows. Every
+   number: uw-spec.js (sources there). Units are pt = CSS px of the drawn Mac. */
 @font-face{font-family:"Inter STT";src:url(/assets/stt-live/a/inter-stt.woff2) format("woff2");font-weight:100 900;font-display:block}
-[data-unwindow-live]{position:relative;z-index:10;margin:calc(var(--f,32px)*.9) 0 0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-/* transparent full-bleed viewport box: clips horizontal bleed/shadows without causing scroll, lets vertical spill overlap text */
-.uw-room{position:relative;overflow-x:clip;overflow-y:visible;pointer-events:none;touch-action:manipulation}
-.uw-stage{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;font-family:"Inter STT",sans-serif;-webkit-font-smoothing:antialiased;
-  cursor:default;isolation:isolate;font-optical-sizing:auto}
+[data-unwindow-live]{position:relative;margin:calc(var(--f,32px)*.9) 0 0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* over the whole page (its text, links and buttons lie under the windows; between them they work): clips what hangs off, so nothing scrolls sideways or downwards */
+.uw-room{position:absolute;z-index:10;overflow:hidden;overflow:clip;pointer-events:none;touch-action:manipulation}
+.uw-stage,.uw-over{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}
+.uw-stage{isolation:isolate}
+.uw-over{z-index:25}
+.uw-font{font-family:"Inter STT",sans-serif;-webkit-font-smoothing:antialiased;cursor:default;font-optical-sizing:auto}
 .uw-foreign .uw-w,.uw-foreign .uw-w *,.uw-foreign .uw-menu,.uw-foreign .uw-menu *{cursor:image-set(url(/assets/stt-live/a/cur-arrow.png) 2x) 7 7,default}
 .uw-w{position:absolute;transform-origin:50% 50%;pointer-events:auto}
 .uw-w.uw-gone{visibility:hidden;pointer-events:none}

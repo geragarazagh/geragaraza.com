@@ -1,9 +1,10 @@
-// Unwindow live block, round 4 (Gemini 4 Neon, 2026-12-05; from round 3 by Opus 5.5). One function: Unwindow hides every
-// window at once and leaves the bare desktop. The scene: a full-width cluttered pile of real app-sized empty macOS 27
-// windows dealt anew on every load (deal() below, rules in uw-spec.js), spanning edge to edge and spilling slightly over
-// the page margins and adjacent text so it gets in the way like a real desktop, with Unwindow's own window centred in front
-// (floating above the stubs so clicking a large stub behind the centre brings it above every other stub and makes it key
-// without burying Unwindow's controls). Shortcut and Minimize Button, lights, instant response and timings unchanged from
+// Unwindow live block, round 6 (Sonnet 5.5, 2026-12-06; rounds 3-5 by Opus 5.5, Gemini 4 Neon and Sonnet 5.5).
+// One function: Unwindow hides every window at once and leaves the bare desktop. The scene, at 1 CSS px = 1 pt: a messy
+// desktop of empty macOS 27 windows of real app sizes (some resized, as people do) heaped at random over the page between the
+// description and the Download rows, Unwindow's own window at its real size in front, centred. A new heap on every load.
+// Everything of the page lies under the windows: what they cover cannot be clicked until they are gone. The heap crosses
+// into the text only by a little (his layout and review 2026-12-06: readable, but the text has no privilege), and nothing
+// is put somewhere only to fill black. Shortcut, Minimize Button, lights, instant response and timings unchanged since
 // round 3. Numbers: uw-spec.js; loaded after the shared traffic lights (MacTrafficLights).
 (() => {
   'use strict';
@@ -12,121 +13,89 @@
   const q = new URLSearchParams(location.search);
   const T = S.TIMING, W = S.win, D = S.deal, SC0 = S.scene;
 
-  // ---------- the deal: real default macOS 27 app windows (uw-spec.js catalog) thrown across the full width in true macOS
-  // pt, then scaled uniformly with Unwindow's 340 x 251 panel by one factor K. Seeded (mulberry32): ?seed=N repeats a load.
+  // ---------- the deal. G is the page as laid out, in pt: { W, panel: [x, y, w, h], text: [every line's rect], lead: [the
+  // lead's line rects], get: [the Download rows' rects], floor: the bottom of the block's own place }. First a few windows
+  // are set to cross a line of text, here and there, by no more than `allow` (x pt in from a line's end, or y, a share of
+  // the line's height, from above or below), so every load shows the text has no privilege and can still be read; then the
+  // rest are heaped round Unwindow's window, touching no text; then the whole heap is shuffled back to front (and a few raised if hardly a yellow light shows). No window's
+  // top is above the lead's last line (nothing up by the title). Seeded (mulberry32): ?seed=N repeats a load on one screen.
   const rng = (a) => () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-  function deal(seed, widthArg) {
-    const R = rng(seed), rr = (a, b) => a + (b - a) * R(), ri = (a, b) => Math.floor(rr(a, b + 1));
-    const vw0 = widthArg || document.documentElement.clientWidth || 1440;
-    const WW = Math.max(SC0.minW, Math.min(SC0.maxW, Math.round(vw0 / SC0.scale))), HH = SC0.H;
-    const px0 = Math.round((WW - W.w) / 2), py0 = Math.round((HH - W.h) / 2);   // Unwindow's window: the exact middle
-    const panel = [px0, py0, W.w, W.h];
-    const bleedR = D.bleedR;
-    const nMin = WW >= 2500 ? 22 : WW >= 2000 ? 20 : WW >= 1500 ? 16 : 13, nMax = nMin + 4;
-    const hit = (a, b) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
-    const lights = (r) => [r[0] + 9 - D.lightsPad, r[1] + 9 - D.lightsPad, 60 + 2 * D.lightsPad, 14 + 2 * D.lightsPad];
-    const clipVis = (r) => {
-      const x0 = Math.max(0, r[0]), y0 = Math.max(0, r[1]), x1 = Math.min(WW, r[0] + r[2]), y1 = Math.min(HH, r[1] + r[3]);
-      return [x0, y0, Math.max(0, x1 - x0), Math.max(0, y1 - y0)];
-    };
-    const above = (ws, i) => {
-      const r = clipVis(ws[i]), out = [];
-      for (const o of ws.slice(i + 1).concat([panel])) {
-        const x0 = Math.max(r[0], o[0]), y0 = Math.max(r[1], o[1]), x1 = Math.min(r[0] + r[2], o[0] + o[2]), y1 = Math.min(r[1] + r[3], o[1] + o[3]);
-        if (x1 > x0 && y1 > y0) out.push([x0, y0, x1, y1]);
+  function deal(seed, G) {
+    const R = rng(seed), rr = (a, b) => a + (b - a) * R(), int = (a, b) => Math.floor(rr(a, b + 1)), one = (l) => l[Math.floor(R() * l.length)];
+    const bell = () => Math.sqrt(-2 * Math.log(1 - R())) * Math.cos(2 * Math.PI * R());
+    const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+    const { W: WW, panel, text, lead, get, floor } = G, narrow = WW < D.narrow, N = narrow ? D.phone : D.wide;
+    const [px0, py0, pw, ph] = panel, pcx = px0 + pw / 2, pcy = py0 + ph / 2;
+    const last = lead[lead.length - 1], yMin = last[1] - N.rise, yMax = floor - D.low;
+    const ws = [], apps = [], count = {};
+    // how far into a line r goes: not at all, or (the windows set to cross) no further than `allow`
+    const clean = (r, cross) => text.every(([x, y, w, h]) => {
+      const ix = Math.min(r[0] + r[2], x + w) - Math.max(r[0], x), iy = Math.min(r[1] + r[3], y + h) - Math.max(r[1], y);
+      return ix <= 0 || iy <= 0 || (cross && (ix <= N.allow.x || iy <= N.allow.y * h));
+    });
+    // a window's size: an app's default new window, or that window resized by hand; on a phone every one shrunk (its title
+    // bar and lights stay 1 : 1, as on any small window)
+    const size = () => {
+      for (;;) {
+        const [app, w, h] = one(S.catalog), fixed = app === 'Calculator';
+        if ((count[app] || 0) >= (fixed ? 1 : 2) || (narrow && fixed)) { if (R() < 0.9) continue; if (fixed) continue; }
+        if (narrow) { const k = rr(...N.k); return [app, Math.round(clamp(w * k, N.min[0], N.max[0])), Math.round(clamp(h * k * rr(0.85, 1.25), N.min[1], N.max[1]))]; }
+        const same = ws.some((o) => o[2] === w && o[3] === h);
+        // one window must not be the whole heap: past the page's share of width, or taller than max, it is resized
+        const wmax = Math.round(WW * N.max[0]), hmax = N.max[1];
+        if (fixed || (!same && R() >= N.resize && w <= wmax && h <= hmax)) return [app, w, h];
+        return [app, Math.round(clamp(w * rr(0.4, 0.92), N.min[0], wmax)), Math.round(clamp(h * rr(0.5, 1.05), N.min[1], hmax))];
       }
-      return out;
     };
-    const free = (ws, i) => {
-      const r = clipVis(ws[i]), cut = above(ws, i);
-      const xs = [...new Set([r[0], r[0] + r[2], ...cut.flatMap((c) => [c[0], c[2]])])].sort((a, b) => a - b);
-      const ys = [...new Set([r[1], r[1] + r[3], ...cut.flatMap((c) => [c[1], c[3]])])].sort((a, b) => a - b);
-      let a = 0;
-      for (let u = 0; u < xs.length - 1; u++) for (let v = 0; v < ys.length - 1; v++) {
-        const mx = (xs[u] + xs[u + 1]) / 2, my = (ys[v] + ys[v + 1]) / 2;
-        if (!cut.some((c) => mx > c[0] && mx < c[2] && my > c[1] && my < c[3])) a += (xs[u + 1] - xs[u]) * (ys[v + 1] - ys[v]);
-      }
-      return a - 68 * 22;
-    };
-    const spot = (ws, i) => {
-      const r = clipVis(ws[i]), cut = above(ws, i), [sw, sh] = D.spot, L = lights(ws[i]);
-      for (let y = r[1]; y + sh <= r[1] + r[3]; y += 14) for (let x = r[0]; x + sw <= r[0] + r[2]; x += 14) {
-        const q = [x, y, sw, sh]; if (hit(q, L)) continue;
-        if (!cut.some((c) => x < c[2] && c[0] < x + sw && y < c[3] && c[1] < y + sh)) return true;
+    // may it lie there: its top in the block's band, mostly on the page, off the text, not on another's title bar
+    const fits = (r, cross) => r[1] >= yMin && r[1] <= yMax && r[0] >= -N.off * r[2] && r[0] + r[2] <= WW + N.off * r[2] && clean(r, cross)
+      && !ws.some((o) => Math.abs(o[0] - r[0]) < N.apart[0] && Math.abs(o[1] - r[1]) < N.apart[1]);
+    const add = (r, app) => { ws.push(r); apps.push(app); count[app] = (count[app] || 0) + 1; };
+    const put = (where, cross) => {
+      for (let t = 0, s = size(); t < D.tries; t++) {
+        if (t % 8 === 7) s = size();
+        const r = where(s[1], s[2]);
+        if (r && fits(r, cross)) { add(r, s[0]); return true; }
       }
       return false;
     };
-    const okFree = (ws, i) => {
-      const v = clipVis(ws[i]), f = free(ws, i);
-      return f >= D.freeMin && f >= D.free * v[2] * v[3] && spot(ws, i);
+    const box = (x, y, w, h) => [Math.round(x), Math.round(y), w, h];
+    // a crossing: up into the lead from below, down onto the Download rows from above, or in from the right over a line's end
+    const into = {
+      under: (w, h) => { const l = R() < 0.65 || lead.length < 2 ? last : lead[lead.length - 2];
+        return box(rr(l[0] - w * 0.5, l[0] + l[2] - w * 0.3), l[1] + l[3] - rr(0.35, 1) * N.allow.y * l[3], w, h); },
+      above: (w, h) => { const l = get[R() < 0.7 ? 0 : 1]; return box(rr(l[0] - w * 0.5, l[0] + l[2] - w * 0.4), l[1] + rr(0.6, 1) * N.allow.y * l[3] - h, w, h); },
+      side: (w, h) => { const l = one([last, ...get.slice(0, 3)]); return box(l[0] + l[2] - rr(0.35, 1) * N.allow.x, rr(Math.max(yMin, l[1] - h * 0.8), l[1]), w, h); },
     };
-    const elig = S.catalog.filter(([, w]) => w <= WW * D.maxWRatio);
-    // fallback pool of medium real apps (never repeat tiny Calculator on fallback)
-    const fallbackElig = elig.filter(([app, w]) => app !== 'Calculator' && w <= 780);
-    for (let attempt = 0; attempt < 200; attempt++) {
-      const n = ri(nMin, nMax), cols = WW >= 1900 ? ri(5, 6) : 4, rows = ri(3, 4);
-      const cells = []; for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) cells.push([c, r]);
-      for (let i = cells.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [cells[i], cells[j]] = [cells[j], cells[i]]; }
-      // Sample n real macOS 27 default app windows (at most 1 Calculator, at most 2 of any other app), loosely ordered
-      // back-to-front by area with chaotic jitter
-      const deck = [], counts = {};
-      for (let k = 0; k < n; k++) {
-        let pick = elig[0];
-        for (let q = 0; q < 24; q++) {
-          pick = elig[Math.floor(R() * elig.length)];
-          const lim = pick[0] === 'Calculator' ? 1 : 2;
-          if ((counts[pick[0]] || 0) < lim) break;
-        }
-        counts[pick[0]] = (counts[pick[0]] || 0) + 1;
-        deck.push({ app: pick[0], w: pick[1], h: pick[2], score: pick[1] * pick[2] * rr(0.65, 1.45) });
-      }
-      deck.sort((a, b) => b.score - a.score);
-      // Anchor four distinct early windows organically near L/R/T/B so the pile spans every edge without flat walls
-      const anchors = {}, sides = ['L', 'R', 'T', 'B'], pool = Array.from({ length: Math.min(8, n) }, (_, i) => i);
-      for (let i = sides.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [sides[i], sides[j]] = [sides[j], sides[i]]; }
-      for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
-      sides.forEach((s, i) => { anchors[pool[i]] = s; });
-      const ws = [], apps = [];
-      for (let k = 0; k < n; k++) {
-        const anc = anchors[k];
-        for (let t = 0; t < D.tries; t++) {
-          const item = t < D.tries - 20 ? deck[k] : fallbackElig[Math.floor(R() * fallbackElig.length)];
-          const app = Array.isArray(item) ? item[0] : item.app;
-          const w = Array.isArray(item) ? item[1] : item.w;
-          const h = Array.isArray(item) ? item[2] : item.h;
-          const xMax = Math.min(WW - 120, WW + bleedR - w), yMax = HH - h;
-          if (xMax < 0 || yMax < 0) continue;
-          const useCell = k < cells.length && t < Math.floor(D.tries / 2);
-          const ux = useCell ? Math.min(1, Math.max(0, (cells[k][0] + rr(0, 1)) / cols)) : R();
-          const vy = useCell ? Math.min(1, Math.max(0, (cells[k][1] + rr(0, 1)) / rows)) : R();
-          let x = Math.round(ux * xMax), y = Math.round(vy * yMax);
-          if (anc === 'L') x = Math.round(rr(0, 28));
-          else if (anc === 'R') x = Math.round(Math.min(xMax, Math.max(0, WW - w + rr(-20, bleedR))));
-          else if (anc === 'T') y = Math.round(rr(0, 28));
-          else if (anc === 'B') y = Math.round(Math.max(0, HH - h - rr(0, 28)));
-          const r = [x, y, w, h];
-          if (hit(lights(r), panel)) continue;
-          if (ws.some((o) => hit(r, lights(o)))) continue;
-          const next = ws.concat([r]);
-          if (!okFree(next, next.length - 1)) continue;
-          let bad = false;
-          for (let i = 0; i < ws.length; i++) if (hit(ws[i], r) && !okFree(next, i)) { bad = true; break; }
-          if (bad) continue;
-          ws.push(r); apps.push(app); break;
-        }
-      }
-      if (ws.length < nMin) continue;
-      const all = ws.concat([panel]);
-      if (!ws.every((r, i) => all.some((o, j) => j !== i && hit(r, o)))) continue;                 // every stub overlaps another
-      const e = D.edge;
-      if (Math.min(...ws.map((r) => r[0])) > e || Math.max(...ws.map((r) => r[0] + r[2])) < WW - e
-        || Math.min(...ws.map((r) => r[1])) > e || Math.max(...ws.map((r) => r[1] + r[3])) < HH - e) continue;   // spans all four edges
-      return { W: WW, H: HH, spill: SC0.spill, nRange: [nMin, nMax], panel: [px0, py0], wins: ws.map((r, i) => [...r, apps[i]]), seed, attempt };
+    for (const k of N.cross) put(into[k], true);
+    // the heap: round Unwindow's window, a few anywhere across the page
+    const total = int(...(narrow ? N.count : [Math.round(WW / N.per) - 2, Math.round(WW / N.per) + 2].map((n) => Math.max(N.least, n))));
+    const heap = (w, h) => {
+      const cx = R() < N.spread ? rr(0, WW) : pcx + bell() * WW * N.sx;
+      let y = pcy + bell() * N.sy - h / 2;
+      if (y < yMin) y = yMin + R() * N.settle;
+      return box(cx - w / 2, y, w, h);
+    };
+    for (let i = 0; ws.length < total && i < total * 2; i++) put(heap);
+    // back to front, at random
+    let order = ws.map((r, i) => [...r, apps[i]]);
+    for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+    // a heap still shows traffic lights to click: while fewer than `lit` yellow lights are in sight, the covered window
+    // whose raising shows the most comes to the front
+    const inSight = (list) => list.filter((o, i) => {
+      const x = o[0] + 38, y = o[1] + 16;   // the yellow light's middle
+      const under = (r) => x + 9 > r[0] && x - 9 < r[0] + r[2] && y + 9 > r[1] && y - 9 < r[1] + r[3];
+      return x > 9 && x < WW - 9 && !under(panel) && !list.slice(i + 1).some(under);
+    }).length;
+    for (let seen = inSight(order); seen < N.lit;) {
+      let best = null, most = seen;
+      for (const o of order) { const next = order.filter((q) => q !== o).concat([o]), n = inSight(next); if (n > most || (n === most && best && R() < 0.3)) { most = n; best = next; } }
+      if (!best) break;
+      order = best; seen = most;
     }
-    return null;
+    return { W: WW, H: Math.max(py0 + ph, ...order.map((o) => o[1] + o[3])), panel: [px0, py0], seed, wins: order };
   }
   const seed0 = q.has('seed') ? (+q.get('seed') >>> 0) : ((crypto.getRandomValues(new Uint32Array(1))[0]) >>> 0);
-  const L = deal(seed0); if (!L) return;
   const el = (t, c, p) => { const e = document.createElement(t); if (c) e.className = c; if (p) p.appendChild(e); return e; };
   const px = (e, o) => { for (const [k, v] of Object.entries(o)) e.style[k] = typeof v === 'number' ? v + 'px' : v; return e; };
   const grey = (v, a) => a == null ? `rgb(${v},${v},${v})` : `rgba(${v},${v},${v},${a})`;
@@ -134,44 +103,78 @@
   const onMac = /Mac/.test(navigator.platform || navigator.userAgent) && !touchOnly;
   const now = () => performance.now();
 
-  // ---------- the room: full viewport width (overflow-x: clip), transparent so vertical spill overlaps lead text cleanly
-  const room = el('div', 'uw-room', mount); if (!onMac) room.classList.add('uw-foreign');
-  const stage = px(el('div', 'uw-stage', room), { width: L.W, height: L.H });
-  stage.setAttribute('role', 'application'); stage.setAttribute('aria-label', 'Unwindow on a Mac desktop with ' + L.wins.length + ' windows'); room.dataset.seed = seed0;
-  let K = SC0.scale;
-  const layout = () => {
+  // ---------- the room: the whole page from its top edge to its bottom (or the window's), the full width of the browser
+  // window, clipping what hangs off so nothing scrolls; transparent, over everything the page holds. The block's own place in the
+  // page (the mount) holds Unwindow's window; the menu has a layer of its own above the room.
+  if (!onMac) mount.classList.add('uw-foreign');
+  const room = el('div', 'uw-room', mount);
+  const stage = el('div', 'uw-stage uw-font', room), over = el('div', 'uw-over uw-font', mount);
+  stage.setAttribute('role', 'application'); room.dataset.seed = seed0;
+  let K = 1, L = null, dealtKey = '';
+  const main = mount.closest('main') || document.body;
+  // the page as laid out, in viewport-document px
+  const measure = () => {
     const vw = document.documentElement.clientWidth;
-    K = Math.min(SC0.scale, vw / L.W);
-    const mr = mount.getBoundingClientRect();
-    const flowH = (L.H - L.spill[0] - L.spill[1]) * K;
-    px(room, { height: flowH, width: vw, left: -mr.left });
-    const sl = (vw - L.W * K) / 2, st = -L.spill[0] * K;
-    stage.style.transform = K < 1 ? `scale(${K})` : '';
-    // the stage on whole device pixels (avoids blurring 0.5 and 1 pt lines)
-    const d = devicePixelRatio || 1, r = room.getBoundingClientRect(), Y = r.top + scrollY, sn = (v) => Math.round(v * d) / d - v;
-    px(stage, { left: sl + sn(r.left + sl), top: st + sn(Y + st) });
-    if (menu) closeMenu(true);
+    K = Math.min(1, (vw - 2 * D.gutter) / W.w);
+    const FH = Math.round((vw < D.narrow ? SC0.flowNarrow : SC0.flow) * K);
+    mount.style.height = FH + 'px';
+    const mr = mount.getBoundingClientRect(), top = mr.top + scrollY;
+    const HP = Math.ceil(Math.max(main.getBoundingClientRect().bottom + scrollY, innerHeight));
+    const r4 = (r) => [r.left + scrollX, r.top + scrollY, r.width, r.height].map((v) => Math.round(v / K));
+    const lines = (sel) => {   // one rect per line of text
+      const n = main.querySelector(sel); if (!n) return [];
+      const range = document.createRange(); range.selectNodeContents(n);
+      const out = [];
+      for (const r of [...range.getClientRects()].filter((r) => r.width > 1).sort((a, b) => a.top - b.top || a.left - b.left)) {
+        const l = out[out.length - 1];
+        if (l && r.top < l.top + l.height / 2) { const right = Math.max(l.left + l.width, r.right), left = Math.min(l.left, r.left); l.left = left; l.width = right - left; l.height = Math.max(l.height, r.bottom - l.top); }
+        else out.push({ left: r.left, top: r.top, width: r.width, height: r.height });
+      }
+      return out.map(r4);
+    };
+    const lead = lines('p.lead');
+    const get = [...lines('ul.get li:first-child a'), ...[...main.querySelectorAll('ul.get .cmdline')].map((n) => r4(n.getBoundingClientRect())), ...lines('ul.get li:last-child a')];
+    const WW = Math.round(vw / K);
+    return {
+      vw, FH, HP, mr, top,
+      G: { W: WW, panel: [Math.round((WW - W.w) / 2), Math.round((top + FH / 2) / K - W.h / 2), W.w, W.h],
+        text: [...lines('p.up'), ...lines('h1'), ...lead, ...get, ...lines('p.small')], lead, get, floor: Math.round((top + FH) / K) },
+    };
   };
-
+  // the stage over the page's top left (or centred over what it was dealt for), on whole device pixels (crisp 0.5 and 1 pt lines)
+  const place = (m) => {
+    px(room, { left: -m.mr.left, top: -m.top, width: m.vw, height: m.HP });
+    const d = devicePixelRatio || 1, sn = (v) => Math.round(v * d) / d;
+    const sl = sn((m.vw - L.W * K) / 2);
+    const st = sn((m.G.panel[1] - L.panel[1]) * K);   // Unwindow's window stays in the middle of its place
+    for (const [e, x, y] of [[stage, sl, st], [over, sl - m.mr.left, st - m.top]]) {
+      px(e, { left: x, top: y, width: e === stage ? L.W : 0, height: e === stage ? L.H : 0 });   // the menu's layer takes no room
+      e.style.transform = K < 1 ? `scale(${K})` : '';
+    }
+  };
   // ---------- the windows. o = { id, kind, app, el, tl, x, y, w, h, gone: '' | 'closing' | 'closed' | 'minimized' | 'cleared' }
   const wins = [];
   const shadowOf = (o) => el('div', 'uw-sh', o.el);
-  L.wins.forEach(([x, y, w, h, app], i) => {
-    const o = { id: 's' + (i + 1), kind: 'stub', app, x, y, w, h, gone: '' };
-    o.el = px(el('div', 'uw-w uw-stub', stage), { left: x, top: y, width: w, height: h });
-    o.el.dataset.id = o.id; o.el.dataset.app = app;
-    shadowOf(o);
-    const body = el('div', 'uw-body', o.el), bar = el('div', 'uw-bar', body); el('div', 'uw-rim', body);
-    o.tl = TL.create(bar, { close: () => closeWin(o), minimize: () => minimize(o), zoom: false, active: false, instant: true });
-    wins.push(o);
-  });
+  const buildStubs = () => {
+    for (const o of wins) if (o.kind === 'stub') o.el.remove();
+    wins.length = 0;
+    L.wins.forEach(([x, y, w, h, app], i) => {
+      const o = { id: 's' + (i + 1), kind: 'stub', app, x, y, w, h, gone: '' };
+      o.el = px(el('div', 'uw-w uw-stub', stage), { left: x, top: y, width: w, height: h });
+      o.el.dataset.id = o.id; o.el.dataset.app = app;
+      shadowOf(o);
+      const body = el('div', 'uw-body', o.el), bar = el('div', 'uw-bar', body); el('div', 'uw-rim', body);
+      o.tl = TL.create(bar, { close: () => closeWin(o), minimize: () => minimize(o), zoom: false, active: false, instant: true });
+      wins.push(o);
+    });
+    stage.setAttribute('aria-label', 'Unwindow on a Mac desktop with ' + L.wins.length + ' windows');
+  };
   // Unwindow's own window (src window.swift build(); the rows it keeps: uw-spec.js win)
-  const P = { id: 'uw', kind: 'uw', app: 'UW', x: L.panel[0], y: L.panel[1], w: W.w, h: W.h, gone: '' };
-  P.el = px(el('div', 'uw-w uw-panel', stage), { left: P.x, top: P.y, width: W.w, height: W.h });
+  const P = { id: 'uw', kind: 'uw', app: 'UW', x: 0, y: 0, w: W.w, h: W.h, gone: '' };
+  P.el = px(el('div', 'uw-w uw-panel', stage), { width: W.w, height: W.h });
   P.el.dataset.id = 'uw'; P.el.setAttribute('role', 'dialog'); P.el.setAttribute('aria-label', 'Unwindow');
   shadowOf(P);
   const pb = el('div', 'uw-body', P.el), pbar = el('div', 'uw-bar', pb);
-  wins.push(P);
 
   // text placed by its measured ink: Inter's cap top is 0.24175 em under its line box top with line-height 1.2109 (Inter's
   // ascender 0.96875 - cap 0.727); x is the measured ink's left minus Inter's side bearing (≈ 0.05 em at 13); dy puts
@@ -204,7 +207,7 @@
   // ---------- stacking and the key window (AppKit: a press in a window brings it forward and makes it key; a press on its
   // lights does not; a press outside any window leaves none key. Unwindow's panel floats above the stubs so large windows
   // behind the centre can never bury its controls, while still resigning key when a stub is clicked.)
-  let order = wins.slice(), key = P;
+  let order = [], key = P;
   const restack = () => {
     let z = 1;
     for (const o of order) if (o !== P) o.el.style.zIndex = z++;
@@ -218,7 +221,6 @@
   const front = (o) => { if (order[order.length - 1] !== o) { order = order.filter((x) => x !== o).concat(o); restack(); } if (key !== o) setKey(o); };
   // the key passes, as AppKit does when the key window goes: to the frontmost shown window of the same app, else none
   const passKey = (o) => { if (key !== o) return; const n = order.slice().reverse().find((w) => w !== o && w.app === o.app && !w.gone); setKey(n || null); };
-  restack(); setKey(P);
   const winOf = (node) => wins.find((w) => node && w.el.contains(node));
 
   // ---------- a window's own lights. Red closes it (vm close: a fade with a slight shrink, from the release), yellow hides it
@@ -369,12 +371,12 @@
   const setMods = (m) => { clickMods = m; popT.textContent = popTitle(m); room.dataset.mods = m || 'off'; };
   setMods(S.clickDefault);
   const veil = M.glass.c / 255;
-  room.style.setProperty('--uw-mglass', `blur(${M.glass.blur}px) saturate(${M.glass.sat}) brightness(${(M.glass.k / (1 - veil)).toFixed(4)})`);
-  room.style.setProperty('--uw-mveil', `rgba(255,255,255,${veil.toFixed(4)})`);
+  mount.style.setProperty('--uw-mglass', `blur(${M.glass.blur}px) saturate(${M.glass.sat}) brightness(${(M.glass.k / (1 - veil)).toFixed(4)})`);
+  mount.style.setProperty('--uw-mveil', `rgba(255,255,255,${veil.toFixed(4)})`);
   let menu = null;
   const openMenu = (e) => {
     if (menu) { closeMenu(false); return; }
-    const box = el('div', 'uw-menu', stage); box.setAttribute('role', 'menu'); box.tabIndex = -1;
+    const box = el('div', 'uw-menu', over); box.setAttribute('role', 'menu'); box.tabIndex = -1;
     let y = M.pad[0], sel = 0; const rows = [];
     for (const it of items) {
       if (it.sep) { px(el('div', 'uw-msep', box), { top: y + M.sepLine.y, left: M.sepLine.x0, width: M.w - M.sepLine.x0 - M.sepLine.x1 }); y += M.sep; continue; }
@@ -385,7 +387,9 @@
       rows.push({ it, r, hl, sp }); y += M.row;
     }
     const h = y + M.pad[1];
-    px(box, { left: P.x + PU.bezel[0] + M.dx, top: P.y + PU.frameTop - sel, width: M.w, height: h, borderRadius: M.radius }); box.style.zIndex = '100';
+    // a menu stays on the screen, as on a Mac: moved up whole where the window's bottom would cut it (the 4 pt: not measured)
+    const sr = stage.getBoundingClientRect(), fit = (innerHeight - sr.top) / K - h - 4;
+    px(box, { left: P.x + PU.bezel[0] + M.dx, top: Math.max(4 - sr.top / K, Math.min(P.y + PU.frameTop - sel, fit)), width: M.w, height: h, borderRadius: M.radius }); box.style.zIndex = '100';
     const m = menu = { box, rows, hi: -1, t0: now(), moved: false, id: e && e.pointerId };
     m.setHi = (i) => { m.hi = i; rows.forEach((o, j) => o.r.classList.toggle('uw-hi', j === i)); };
     const rowAt = (ev) => { const n = document.elementFromPoint(ev.clientX, ev.clientY), r = n && n.closest && n.closest('.uw-mi'); return r && box.contains(r) ? rows.findIndex((o) => o.r === r) : -1; };
@@ -430,16 +434,30 @@
   pop.addEventListener('pointermove', (e) => { if (menu && e.pointerType === 'mouse' && pop.hasPointerCapture && pop.hasPointerCapture(e.pointerId)) menu.move(e); });
   pop.addEventListener('pointerup', (e) => { if (menu && pop.hasPointerCapture && pop.hasPointerCapture(e.pointerId)) { pop.releasePointerCapture(e.pointerId); menu.up(e); } });
 
+  // ---------- the layout: dealt for the page as it stands. A page nobody has touched yet is dealt again when it is laid out
+  // differently (same seed); a touched one keeps its windows, centred.
+  const untouched = () => !clears && wins.every((w) => !w.gone);
+  function layout() {
+    const m = measure(), k = JSON.stringify(m.G);
+    if (menu) closeMenu(true);
+    if (!L || (k !== dealtKey && untouched())) {
+      dealtKey = k; L = deal(seed0, m.G);
+      buildStubs();
+      P.x = L.panel[0]; P.y = L.panel[1]; px(P.el, { left: P.x, top: P.y });
+      wins.push(P); order = wins.slice(); restack(); setKey(P);
+    }
+    place(m);
+  }
   refresh();
-  addEventListener('resize', layout);
-  if (window.ResizeObserver) new ResizeObserver(() => layout()).observe(document.documentElement);
   layout();
+  addEventListener('resize', layout);
+  if (window.ResizeObserver) new ResizeObserver(() => layout()).observe(main);
   let ready = false;
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { ready = true; room.dataset.ready = '1'; });
 
   // for the checks (tools/check.mjs) and the shots
   window.unwindowLive = {
-    get ready() { return ready; }, seed: seed0, deal, L, wins, P, get K() { return K; }, get clearing() { return clearing; }, get clears() { return clears; },
+    get ready() { return ready; }, seed: seed0, deal, get L() { return L; }, wins, P, geometry: () => measure().G, get K() { return K; }, get clearing() { return clearing; }, get clears() { return clears; },
     get sinceClear() { return now() - clearAt; }, get key() { return key ? key.id : null; }, get order() { return order.map((o) => o.id); },
     get clickMods() { return clickMods; }, get shortcut() { return title(shortcut); }, get recording() { return recording; }, get status() { return status.textContent; },
     get menu() { return menu; }, clear, T, D,
