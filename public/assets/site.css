@@ -26,7 +26,7 @@ ul+ul{margin-top:calc(var(--f)*.75)}
 li>a{display:inline-block;padding:max(.12em,calc((44px - 1.2em)/2)) 0}
 /* Colour on the home rows (his word 2026-11-19 ~14:05, ~14:30): each social in its brand's own colour, unchanged; Apps
    four macOS system colours (red, yellow, green, blue: different apps for different tastes, Apple's dark values from the
-   HIG); Skills two letters each for Claude, ChatGPT and Gemini in that order; Useful yellow (a light bulb). The name,
+   HIG); Skills two letters each for Claude, ChatGPT and Gemini in that order. The name,
    Threads and GitHub stay white: their brands are black and white. Sources: dev/site.md, «Home page».
    Instagram's mark is a gradient, not one colour: its stops are measured from Meta's own logo (IG brand asset pack
    2023, the 2022 gradient: yellow at the bottom through orange, red, pink and magenta to violet at the top), laid left
@@ -44,9 +44,17 @@ li>a{display:inline-block;padding:max(.12em,calc((44px - 1.2em)/2)) 0}
 .home a.ig{text-decoration:none}
 .apps span:nth-child(1){color:var(--red)}.apps span:nth-child(2){color:var(--yellow)}.apps span:nth-child(3){color:var(--green)}.apps span:nth-child(4){color:var(--blue)}
 .skills span:nth-child(-n+2){color:var(--claude)}.skills span:nth-child(n+3):nth-child(-n+4){color:var(--gpt)}.skills span:nth-child(n+5){color:var(--gemini)}
-.useful{color:var(--yellow)}
 /* Blog list: the title, its day under it, small and dim. */
 .posts time{display:block}
+/* Playlists post (/blog/playlists/): square covers in his hex-ladder colours (#222, #14C, #F22, #FFF) with YouTube Music's
+   measured cover corner ratio (17 pt on 360 pt = 4.72%, rounded to 5%). */
+.pl{display:flex;flex-direction:column;gap:calc(var(--f)*.55)}
+.pl li>a{display:inline-flex;align-items:center;gap:calc(var(--f)*.5);min-height:44px;padding:4px 0}
+.pl-cover{width:calc(var(--f)*1.7);height:calc(var(--f)*1.7);border-radius:5%;flex:none}
+.pl-songs{background:#222}.pl-calm{background:#14c}.pl-energy{background:#f22}.pl-music{background:#fff}
+.pl-text{display:flex;flex-direction:column;gap:calc(var(--f)*.08)}
+.pl-name{line-height:1.1}
+.pl-sub{font-size:calc(var(--f)*.64);line-height:1.2;color:var(--dim)}
 /* The way back: the pages above this one, small, over the title. */
 .up{margin:0 0 calc(var(--f)*.3);font-size:calc(var(--f)*.7)}
 .up a{display:inline-block;padding:10px 0;margin:-10px 0}
