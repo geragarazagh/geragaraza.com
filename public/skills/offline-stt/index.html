@@ -40,7 +40,7 @@
 name: offline-stt
 description: &quot;Turns audio or video into text or subtitles offline with local speech models, and keeps a dictation dictionary accurate. Use when someone wants to transcribe a recording, make .srt subtitles, search past dictations, or fix recurring dictation mishearings.&quot;
 license: MIT
-compatibility: &quot;Needs an assistant that runs commands on the person&#x27;s computer (a terminal agent). Best on macOS 13 or newer with STT (stt-cli); works on macOS, Linux and Windows through whisper.cpp (whisper-cli) or faster-whisper. Chat sandboxes have no local audio models.&quot;
+compatibility: &quot;Needs an assistant that runs commands on the person&#x27;s computer (a terminal agent). Best on a Mac with STT (stt-cli); works on macOS, Linux and Windows through whisper.cpp (whisper-cli) or faster-whisper. Chat sandboxes have no local audio models.&quot;
 ---
 
 # Offline STT
@@ -193,7 +193,7 @@ path without leaving temp files behind.
 Name the command for the person&#x27;s system and wait for a yes before installing
 anything or downloading a model:
 
-- macOS 13 or newer, Apple Silicon: `brew install geragarazagh/tap/stt` (or
+- A Mac with Apple Silicon: `brew install geragarazagh/tap/stt` (or
   download `STT.dmg` from github.com/geragarazagh/stt/releases).
 - macOS (Intel) or without STT: `brew install whisper-cpp ffmpeg`.
 - Linux: install `ffmpeg` and build `whisper.cpp` (or create a venv:
