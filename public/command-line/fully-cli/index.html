@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="/assets/favicons/command-line.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>Fully CLI, window filler for Mac</title>
+<meta name="description" content="Fully without its window: a window maximizer for Mac, set from the command line by a person or an AI agent. A double-click on the title bar fills the screen with the window, and the window keeps that size when dragged.">
+<meta property="og:title" content="Fully CLI: window maximizer for Mac">
+<meta property="og:description" content="Fully without its window: a window maximizer for Mac, set from the command line by a person or an AI agent. A double-click on the title bar fills the screen with the window, and the window keeps that size when dragged.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://geragaraza.com/command-line/fully-cli/">
+<meta property="og:image" content="https://geragaraza.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://geragaraza.com/command-line/fully-cli/"><!-- nosemgrep: missing-integrity (the page's own address, not a file it loads) -->
+<link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/copy.js" defer></script>
+</head>
+<body>
+<main>
+<p class="up"><a href="/">Herman Harazha</a> / <a href="/command-line/">Command Line</a></p>
+<article>
+<h1>Fully CLI</h1>
+<p>Fully without its window: a window maximizer for Mac, set from the command line by a person or an AI agent. A double-click on the title bar fills the screen with the window, and the window keeps that size when dragged.</p>
+<p class="small">Apple silicon.</p>
+<p class="repo"><a href="https://github.com/geragarazagh/fully-cli">github.com/<wbr>geragarazagh/<wbr>fully-cli</a></p>
+<h2>Install</h2>
+<div class="cmdline"><code><span class="nw">brew</span> <span class="nw">install</span> <span class="nw">geragarazagh/</span><wbr><span class="nw">tap/</span><wbr><span class="nw">fully-cli</span></code><button class="copy" type="button" aria-label="Copy"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g class="p"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5V6a2.5 2.5 0 0 0-2.5-2.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/></g><path class="c" d="M4.5 12.5l5 5 10-11"/></svg></button></div>
+<div class="cmdline"><code><span class="nw">fully-cli</span> <span class="nw">start</span></code><button class="copy" type="button" aria-label="Copy"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g class="p"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5V6a2.5 2.5 0 0 0-2.5-2.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/></g><path class="c" d="M4.5 12.5l5 5 10-11"/></svg></button></div>
+<div class="cmdline"><code><span class="nw">fully-cli</span> <span class="nw">login</span> <span class="nw">on</span></code><button class="copy" type="button" aria-label="Copy"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g class="p"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5V6a2.5 2.5 0 0 0-2.5-2.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/></g><path class="c" d="M4.5 12.5l5 5 10-11"/></svg></button></div>
+<div class="cmdline"><code><span class="nw">fully-cli</span> <span class="nw">double-click-settings</span></code><button class="copy" type="button" aria-label="Copy"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g class="p"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5V6a2.5 2.5 0 0 0-2.5-2.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/></g><path class="c" d="M4.5 12.5l5 5 10-11"/></svg></button></div>
+<p>Or download <a href="https://github.com/geragarazagh/fully-cli/releases/latest/download/Fully.dmg">Fully.dmg</a>.</p>
+<p>Turn Fully on when macOS asks for Accessibility, and set the title-bar double-click to No Action.</p>
+<h2>Commands</h2>
+<div class="cmdline text help"><pre>Usage: fully-cli status [--json]        prints version, running state, this terminal&#x27;s Accessibility, macOS double-click setting and Open at Login
+       fully-cli fill [APP_NAME]        fills the frontmost or named app&#x27;s focused window to visibleFrame
+       fully-cli login on|off           turns Open at Login on or off
+       fully-cli start | stop           starts Fully in the background / quits it
+       fully-cli update                 checks for an update now and installs it silently
+       fully-cli double-click-settings  opens macOS&#x27;s own title-bar double-click setting (Fully needs it set to None)
+       fully-cli --version | --help</pre><button class="copy" type="button" aria-label="Copy"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g class="p"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5V6a2.5 2.5 0 0 0-2.5-2.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/></g><path class="c" d="M4.5 12.5l5 5 10-11"/></svg></button></div>
+<p>The same app with its window: <a href="/apps/fully/">Fully</a>.</p>
+</article>
+</main>
+</body>
+</html>

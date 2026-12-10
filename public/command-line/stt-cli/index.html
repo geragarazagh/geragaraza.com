@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="/assets/favicons/command-line.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>STT CLI, offline dictation for Mac</title>
+<meta name="description" content="STT without its window: a dictation app for Mac, set from the command line by a person or an AI agent. Speech is recognized on the Mac by a local model, and the text appears where the cursor is.">
+<meta property="og:title" content="STT CLI: dictation app for Mac">
+<meta property="og:description" content="STT without its window: a dictation app for Mac, set from the command line by a person or an AI agent. Speech is recognized on the Mac by a local model, and the text appears where the cursor is.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://geragaraza.com/command-line/stt-cli/">
+<meta property="og:image" content="https://geragaraza.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://geragaraza.com/command-line/stt-cli/"><!-- nosemgrep: missing-integrity (the page's own address, not a file it loads) -->
+<link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/copy.js" defer></script>
+</head>
+<body>
+<main>
+<p class="up"><a href="/">Herman Harazha</a> / <a href="/command-line/">Command Line</a></p>
+<article>
+<h1>STT CLI</h1>
+<p>STT without its window: a dictation app for Mac, set from the command line by a person or an AI agent. Speech is recognized on the Mac by a local model, and the text appears where the cursor is.</p>
+<p class="small">Apple silicon.</p>
+<p class="repo"><a href="https://github.com/geragarazagh/stt-cli">github.com/<wbr>geragarazagh/<wbr>stt-cli</a></p>
+<h2>Install</h2>
+<div class="cmdline"><code><span class="nw">brew</span> <span class="nw">install</span> <span class="nw">geragarazagh/</span><wbr><span class="nw">tap/</span><wbr><span class="nw">stt-cli</span></code><button class="copy" type="button" aria-label="Copy"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g class="p"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5V6a2.5 2.5 0 0 0-2.5-2.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/></g><path class="c" d="M4.5 12.5l5 5 10-11"/></svg></button></div>
+<div class="cmdline"><code><span class="nw">stt-cli</span> <span class="nw">start</span></code><button class="copy" type="button" aria-label="Copy"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g class="p"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5V6a2.5 2.5 0 0 0-2.5-2.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/></g><path class="c" d="M4.5 12.5l5 5 10-11"/></svg></button></div>
+<div class="cmdline"><code><span class="nw">stt-cli</span> <span class="nw">model</span> <span class="nw">whisper</span></code><button class="copy" type="button" aria-label="Copy"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g class="p"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5V6a2.5 2.5 0 0 0-2.5-2.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/></g><path class="c" d="M4.5 12.5l5 5 10-11"/></svg></button></div>
+<div class="cmdline"><code><span class="nw">stt-cli</span> <span class="nw">login</span> <span class="nw">on</span></code><button class="copy" type="button" aria-label="Copy"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g class="p"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5V6a2.5 2.5 0 0 0-2.5-2.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/></g><path class="c" d="M4.5 12.5l5 5 10-11"/></svg></button></div>
+<p>Or download <a href="https://github.com/geragarazagh/stt-cli/releases/latest/download/STT.dmg">STT.dmg</a>.</p>
+<h2>Commands</h2>
+<div class="cmdline text help"><pre>Usage: stt-cli [--srt] FILE...                              prints the text of each audio or video file
+       stt-cli --toggle                                     starts or stops a recording in STT
+       stt-cli --add-word WORD                              adds a name or term to STT&#x27;s dictionary, spelled as it should be written
+       stt-cli --remove-word WORD                           removes a word from STT&#x27;s dictionary
+       stt-cli --add-pair HEARD WRITTEN                     adds a replacement: what the model writes, and what to write instead
+       stt-cli --remove-pair HEARD                          removes a replacement from STT&#x27;s dictionary
+       stt-cli --list-words [--json]                        prints every word in the dictionary
+       stt-cli --list-pairs [--json]                        prints every replacement pair (heard&lt;Tab&gt;written)
+       stt-cli --history [N] [--search QUERY] [--json]      prints recent dictations (default 20)
+       stt-cli --status [--json]                            prints active model, language, running state and counts
+       stt-cli --version                                    prints app version
+       stt-cli status [--json]                             prints the above and every setting, Open at Login, permissions
+       stt-cli login on|off                                turns Open at Login on or off
+       stt-cli start | stop                                starts STT in the background / quits it
+       stt-cli update                                      checks for an update now and installs it silently
+       stt-cli models [--json]                             lists the models: size, downloaded, in use
+       stt-cli model [NAME]                                prints the model, or uses NAME (downloading it first if needed)
+       stt-cli model cancel | model delete NAME            cancels a download / deletes a downloaded model
+       stt-cli language [CODE|auto|--list]                 prints, sets or lists the language
+       stt-cli key [KEY] | cancel-key [KEY]                prints or sets the recording / cancel key (opt+cmd+space, cmd+esc)
+       stt-cli paste-text|copy-text [on|off]               after recognition: paste into the app in front / leave on the clipboard
+       stt-cli pause-media|mute-sound [on|off]             while recording: pause what plays / mute the sound
+       stt-cli subtitles [on|off]                          also an .srt beside the text of a file (Shortcuts and the app)
+       stt-cli keep [never|1-day|7-days|30-days|1-year|forever] [--yes]   prints or sets how long history is kept
+       stt-cli restore-words | restore-pairs               brings back removed built-in words / replacements
+       stt-cli history [N] [--search QUERY] [--json]       as --history
+       stt-cli history deleted [N] [--json]                prints Recently Deleted (erased for ever after 30 days)
+       stt-cli history delete|recover|erase ID...          to Recently Deleted / back / for ever (from Recently Deleted)
+       stt-cli history erase --all                         empties Recently Deleted
+       stt-cli history text ID TEXT                        replaces a recording&#x27;s text
+       stt-cli history again ID [MODEL]                    transcribes a recording again (with another downloaded model)</pre><button class="copy" type="button" aria-label="Copy"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g class="p"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5V6a2.5 2.5 0 0 0-2.5-2.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/></g><path class="c" d="M4.5 12.5l5 5 10-11"/></svg></button></div>
+<p>The same app with its window: <a href="/apps/stt/">STT</a>.</p>
+</article>
+</main>
+</body>
+</html>
