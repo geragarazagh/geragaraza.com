@@ -261,7 +261,7 @@
       const C = SPEC.colors, css = root.style;
       for (const [k, v] of Object.entries({ side: C.side, main: C.main, band: C.band, split: C.split, capbody: C.capBody, sel: C.sel, selfocus: C.selFocus, 'pill-r': SPEC.rows.pill.r + 'px' })) css.setProperty('--ml-' + k, v);
       // The window lives in the page's own coordinates (it scrolls with the page), over everything in it
-      this.host = el('div', 'ml-float', document.body);
+      this.host = el('div', 'ml-float', document.querySelector('main') || document.body);   // in <main> (audit 2026-12-12, WCAG 1.3.1); main is static, so the window is placed against the page as before
       for (const k of ['--ml-side', '--ml-main', '--ml-band', '--ml-split', '--ml-capbody', '--ml-sel', '--ml-selfocus', '--ml-pill-r']) this.host.style.setProperty(k, css.getPropertyValue(k));
       if (!onMac && !touchOnly) this.host.classList.add('ml-foreign');
       const Gl = SPEC.menu.glass;
@@ -270,7 +270,7 @@
       this.host.style.setProperty('--ml-veil', `rgba(255,255,255,${veil.toFixed(4)})`);
       this.host.style.setProperty('--ml-menu-r', SPEC.menu.radius + 'px');
       this.win = el('div', 'ml-win', this.host);
-      this.win.setAttribute('role', 'application'); this.win.setAttribute('aria-label', 'Merum');
+      this.win.setAttribute('role', 'group'); this.win.setAttribute('aria-label', 'Merum');   // group, not application (audit 2026-12-12)
       px(this.win, { fontWeight: SPEC.weight.body });
       this.layer = el('div', 'ml-layer', this.host);   // menus and the rename field: over the window, scaled with it
       this.build();

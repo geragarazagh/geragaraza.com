@@ -29,10 +29,10 @@
 </head>
 <body>
 <main>
-<p class="up"><a href="/">Herman Harazha</a> / <a href="/command-line/">Command Line</a></p>
+<nav aria-label="Breadcrumb"><p class="up"><a href="/">Herman Harazha</a> / <a href="/command-line/">Command Line</a></p></nav>
 <article>
 <h1>Retyper CLI</h1>
-<p>Retyper without its window: a keyboard layout fixer for Mac, set from the command line by a person or an agent. A word typed in the wrong layout is retyped in the right one: ghbdtn becomes привет.</p>
+<p>Retyper without its window: a keyboard layout fixer for Mac, set from the command line by a person or an agent. A word typed in the wrong layout is retyped in the right one: ghbdtn becomes <span lang="ru">привет.</span></p>
 <p class="repo"><a href="https://github.com/geragarazagh/retyper-cli">github.com/<wbr>geragarazagh/<wbr>retyper-cli</a></p>
 <p class="small">Apple silicon.</p>
 <h2>Install</h2>
@@ -42,7 +42,7 @@
 <p>Or download <a href="https://github.com/geragarazagh/retyper-cli/releases/latest/download/Retyper.dmg">Retyper.dmg</a>.</p>
 <p>Then turn Retyper on in System Settings &gt; Privacy &amp; Security &gt; Accessibility.</p>
 <h2>Commands</h2>
-<div class="cmdline text help"><pre>Usage: retyper-cli fix [--from en|ru|uk] [--to en|ru|uk] [TEXT... | -]
+<div class="cmdline text help"><pre tabindex="0">Usage: retyper-cli fix [--from en|ru|uk] [--to en|ru|uk] [TEXT... | -]
        retyper-cli exceptions list [--json]
        retyper-cli exceptions add WORD...
        retyper-cli exceptions remove WORD...

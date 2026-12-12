@@ -29,7 +29,7 @@
 </head>
 <body>
 <main>
-<p class="up"><a href="/">Herman Harazha</a> / <a href="/command-line/">Command Line</a></p>
+<nav aria-label="Breadcrumb"><p class="up"><a href="/">Herman Harazha</a> / <a href="/command-line/">Command Line</a></p></nav>
 <article>
 <h1>Pixlift CLI</h1>
 <p>Pixlift without its window: screenshots and screen recording for Mac, plus text and color from the screen, set from the command line by a person or an agent. Each capture is saved, copied to the clipboard, or both.</p>
@@ -41,7 +41,7 @@
 <div class="cmdline"><code><span class="nw">pixlift-cli</span> <span class="nw">login</span> <span class="nw">on</span></code><button class="copy" type="button" aria-label="Copy"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g class="p"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5V6a2.5 2.5 0 0 0-2.5-2.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/></g><path class="c" d="M4.5 12.5l5 5 10-11"/></svg></button></div>
 <p>Or download <a href="https://github.com/geragarazagh/pixlift-cli/releases/latest/download/Pixlift.dmg">Pixlift.dmg</a>.</p>
 <h2>Commands</h2>
-<div class="cmdline text help"><pre>Usage: pixlift-cli ocr FILE...                          extracts text (or QR code) from image files
+<div class="cmdline text help"><pre tabindex="0">Usage: pixlift-cli ocr FILE...                          extracts text (or QR code) from image files
        pixlift-cli screenshot [-o FILE] [--display N]   saves a full-screen PNG and prints its path
        pixlift-cli color X Y                            prints sRGB #RRGGBB of screen pixel at (X, Y)
        pixlift-cli status [--json]                      prints version, running state and destinations

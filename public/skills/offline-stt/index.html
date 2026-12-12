@@ -29,7 +29,7 @@
 </head>
 <body>
 <main>
-<p class="up"><a href="/">Herman Harazha</a> / <a href="/skills/">Skills</a></p>
+<nav aria-label="Breadcrumb"><p class="up"><a href="/">Herman Harazha</a> / <a href="/skills/">Skills</a></p></nav>
 <article>
 <h1>Offline STT</h1>
 <p>Turns audio or video into text or subtitles offline with local speech models, and keeps a dictation dictionary accurate.</p>
@@ -43,7 +43,7 @@
 <p>Gemini CLI:</p>
 <div class="cmdline"><code><span class="nw">gemini</span> <span class="nw">extensions</span> <span class="nw">install</span> <span class="nw">https://github.com/</span><wbr><span class="nw">geragarazagh/</span><wbr><span class="nw">offline-stt</span></code><button class="copy" type="button" aria-label="Copy"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g class="p"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5V6a2.5 2.5 0 0 0-2.5-2.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/></g><path class="c" d="M4.5 12.5l5 5 10-11"/></svg></button></div>
 <p>Any other agent: paste the text below into its instructions.</p>
-<div class="cmdline text"><pre>---
+<div class="cmdline text"><pre tabindex="0">---
 name: offline-stt
 description: &quot;Turns audio or video into text or subtitles offline with local speech models, and keeps a dictation dictionary accurate. Use when someone wants to transcribe a recording, make .srt subtitles, search past dictations, or fix recurring dictation mishearings.&quot;
 license: MIT
@@ -147,9 +147,9 @@ with Homebrew), and use what works meanwhile.
   word list and uses replacement pairs only.
 - **Replacement pairs (`--add-pair HEARD WRITTEN`)** run after recognition on
   every model. Cyrillic heard forms automatically match Russian and Ukrainian
-  case endings (adding `гитхаб → GitHub` also fixes `гитхаба`, `гитхабу`).
+  case endings (adding `<span lang="ru">гитхаб</span> → GitHub` also fixes `<span lang="ru">гитхаба</span>`, `<span lang="ru">гитхабу</span>`).
 - Never add a heard form that is also an ordinary word in the person&#x27;s language
-  (for example `тему` or `сигнал`), or it will corrupt normal sentences.
+  (for example `<span lang="ru">тему</span>` or `<span lang="ru">сигнал</span>`), or it will corrupt normal sentences.
 - Check `--list-words` or `--list-pairs` before adding so you do not duplicate
   existing rules. When you notice a recurring unambiguous dictation slip in the
   person&#x27;s messages, offer or apply the pair once; ask first if the heard form

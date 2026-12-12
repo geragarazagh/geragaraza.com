@@ -109,7 +109,7 @@
   if (!onMac) mount.classList.add('uw-foreign');
   const room = el('div', 'uw-room', mount);
   const stage = el('div', 'uw-stage uw-font', room), over = el('div', 'uw-over uw-font', mount);
-  stage.setAttribute('role', 'application'); room.dataset.seed = seed0;
+  stage.setAttribute('role', 'group'); room.dataset.seed = seed0;
   let K = 1, L = null, dealtKey = '';
   const main = mount.closest('main') || document.body;
   // the page as laid out, in viewport-document px
@@ -165,6 +165,9 @@
       shadowOf(o);
       const body = el('div', 'uw-body', o.el), bar = el('div', 'uw-bar', body); el('div', 'uw-rim', body);
       o.tl = TL.create(bar, { close: () => closeWin(o), minimize: () => minimize(o), zoom: false, active: false, instant: true });
+      // each window a named group and its lights named after it, not 13 identical Close / Minimize / Zoom (audit 2026-12-12, WCAG 2.4.6)
+      o.el.setAttribute('role', 'group'); o.el.setAttribute('aria-label', app);
+      for (const b of o.el.querySelectorAll('.mtl-b')) b.setAttribute('aria-label', b.getAttribute('aria-label') + ' ' + app);
       wins.push(o);
     });
     stage.setAttribute('aria-label', 'Unwindow on a Mac desktop with ' + L.wins.length + ' windows');
@@ -326,7 +329,7 @@
   };
   const title = (s) => (s.mods & CTRL ? '⌃' : '') + (s.mods & OPT ? '⌥' : '') + (s.mods & SHIFT ? '⇧' : '') + (s.mods & CMD ? '⌘' : '') + keyName(s.key);
   let shortcut = { ...S.shortcutDefault }, recording = false;
-  const refresh = () => { scT.textContent = recording ? 'Press a shortcut' : title(shortcut); scb.classList.toggle('uw-on', recording); };
+  const refresh = () => { scT.textContent = recording ? 'Press a shortcut' : title(shortcut); scb.classList.toggle('uw-on', recording); scb.setAttribute('aria-label', 'Shortcut: ' + scT.textContent); };   // the name holds the text shown (WCAG 2.5.3)
   const startRecording = () => { recording = true; status.textContent = ''; refresh(); };
   function cancelRecording() { if (!recording) return; recording = false; status.textContent = ''; refresh(); }
   const takenByMacOS = (k, m) => S.macKeys.some(([a, b]) => a === k && b === m);
@@ -368,7 +371,7 @@
   // ---------- the Minimize Button pop-up and its menu (his popup_menu; src clickRow: ten pairs, a separator, Off)
   const M = S.menu, items = [...S.clicks.map(([g, m]) => ({ t: g + ' + Click', m })), { sep: true }, { t: 'Off', m: '' }];
   const popTitle = (m) => (m ? S.clicks.find((c) => c[1] === m)[0] + ' + Click' : 'Off');
-  const setMods = (m) => { clickMods = m; popT.textContent = popTitle(m); room.dataset.mods = m || 'off'; };
+  const setMods = (m) => { clickMods = m; popT.textContent = popTitle(m); pop.setAttribute('aria-label', 'Minimize Button: ' + popT.textContent); room.dataset.mods = m || 'off'; };   // the name holds the text shown (WCAG 2.5.3)
   setMods(S.clickDefault);
   const veil = M.glass.c / 255;
   mount.style.setProperty('--uw-mglass', `blur(${M.glass.blur}px) saturate(${M.glass.sat}) brightness(${(M.glass.k / (1 - veil)).toFixed(4)})`);

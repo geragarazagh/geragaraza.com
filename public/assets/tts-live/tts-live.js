@@ -106,8 +106,11 @@
       const bot = this.bot = el('div', 'bot', w);
       this.tm = el('div', 'tm', bot);
       this.bk = el('div', 'bt bk', bot, SVG.back); this.pl = el('div', 'bt pl', bot, SVG.play); this.fw = el('div', 'bt fw', bot, SVG.fwd);
+      // names for assistive tech, nothing drawn (audit of 2026-12-12, WCAG 4.1.2): the player's controls are plain divs
+      [[this.bk, 'Back 15 Seconds'], [this.pl, 'Play'], [this.fw, 'Forward 15 Seconds']].forEach(([b, t]) => { b.setAttribute('role', 'button'); b.setAttribute('aria-label', t); });
       if (this.n === 1 || this.n === 3) {
         this.sv = el('div', 'sv', bot, 'Save MP3…');
+        this.sv.setAttribute('role', 'button');
         this.sv.addEventListener('click', () => (this.n === 1 && this.edited ? this.showDownloadAlert() : this.save()));
       }
       this.audio = new Audio(); this.audio.preload = 'auto'; this.audio.preservesPitch = true; this.audio.webkitPreservesPitch = true;
@@ -194,7 +197,7 @@
       const spvText = this.speed.toFixed(1) + '×';
       if (this._spvText !== spvText) { this.spv.textContent = spvText; this._spvText = spvText; }
       // Only update Play/Pause SVG when state changes — rebuilding innerHTML in rAF tick() detaches click targets in Safari!
-      if (this._plPlaying !== this.playing) { this.pl.innerHTML = this.playing ? SVG.pause : SVG.play; this._plPlaying = this.playing; }
+      if (this._plPlaying !== this.playing) { this.pl.innerHTML = this.playing ? SVG.pause : SVG.play; this.pl.setAttribute('aria-label', this.playing ? 'Pause' : 'Play'); this._plPlaying = this.playing; }
       const navOff = !this.started || this.edited;
       this.bk.classList.toggle('off', navOff); this.fw.classList.toggle('off', navOff);   // w:859-860 disabled until speech
       const tmText = (this.started && !this.edited) ? fmt(this.now()) + ' / ' + fmt(this.total()) : '0:00 / 0:00';  // spec «0:00 / 0:00» idle

@@ -29,7 +29,7 @@
 </head>
 <body>
 <main>
-<p class="up"><a href="/">Herman Harazha</a> / <a href="/command-line/">Command Line</a></p>
+<nav aria-label="Breadcrumb"><p class="up"><a href="/">Herman Harazha</a> / <a href="/command-line/">Command Line</a></p></nav>
 <article>
 <h1>HoldQ CLI</h1>
 <p>HoldQ without its window: quit protection for Mac, set from the command line by a person or an agent. ⌘Q quits an app only when held for a second.</p>
@@ -41,7 +41,7 @@
 <div class="cmdline"><code><span class="nw">holdq-cli</span> <span class="nw">login</span> <span class="nw">on</span></code><button class="copy" type="button" aria-label="Copy"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g class="p"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5V6a2.5 2.5 0 0 0-2.5-2.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/></g><path class="c" d="M4.5 12.5l5 5 10-11"/></svg></button></div>
 <p>Or download <a href="https://github.com/geragarazagh/holdq-cli/releases/latest/download/HoldQ.dmg">HoldQ.dmg</a>.</p>
 <h2>Commands</h2>
-<div class="cmdline text help"><pre>Usage: holdq-cli status [--json]      prints version, running state, hold duration and mapped ⌘Q keycode
+<div class="cmdline text help"><pre tabindex="0">Usage: holdq-cli status [--json]      prints version, running state, hold duration and mapped ⌘Q keycode
        holdq-cli login on|off         turns Open at Login on or off
        holdq-cli start | stop         starts HoldQ in the background / quits it
        holdq-cli update               checks for an update now and installs it silently

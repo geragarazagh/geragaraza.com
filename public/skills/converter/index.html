@@ -29,7 +29,7 @@
 </head>
 <body>
 <main>
-<p class="up"><a href="/">Herman Harazha</a> / <a href="/skills/">Skills</a></p>
+<nav aria-label="Breadcrumb"><p class="up"><a href="/">Herman Harazha</a> / <a href="/skills/">Skills</a></p></nav>
 <article>
 <h1>Converter</h1>
 <p>Converts files between formats: video, audio, images, PDF, documents, e-books, archives.</p>
@@ -44,7 +44,7 @@
 <div class="cmdline"><code><span class="nw">gemini</span> <span class="nw">extensions</span> <span class="nw">install</span> <span class="nw">https://github.com/</span><wbr><span class="nw">geragarazagh/</span><wbr><span class="nw">converter</span></code><button class="copy" type="button" aria-label="Copy"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g class="p"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5V6a2.5 2.5 0 0 0-2.5-2.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/></g><path class="c" d="M4.5 12.5l5 5 10-11"/></svg></button></div>
 <p>Claude and ChatGPT apps: upload converter.zip from the <a class="t" href="https://github.com/geragarazagh/converter/releases/latest">latest release</a>.</p>
 <p>Any other agent: paste the text below into its instructions.</p>
-<div class="cmdline text"><pre>---
+<div class="cmdline text"><pre tabindex="0">---
 name: converter
 description: &quot;Converts a file into another format, size or form and checks the result: video and audio (play on a phone or TV, compress to a size, cut, join, GIF, extract sound), photos (HEIC to JPEG), PDF (merge, split, compress, OCR to searchable), DjVu, Word, Excel and PowerPoint to PDF, e-books, archives, subtitles, garbled letters and wrong text encodings, JSON, YAML, CSV. Use whenever a file has to become another file or be fixed.&quot;
 license: MIT

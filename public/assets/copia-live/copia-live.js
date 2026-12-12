@@ -188,7 +188,7 @@
       this.box = px(el('div', 'cl-box', this.root), { height: SPEC.scene.h });
       this.desk = px(el('div', 'cl-desk', this.box), { width: SPEC.scene.w, height: SPEC.scene.h });
       const p = this.panel = el('div', 'cl-panel', this.desk);
-      p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Copia');
+      p.setAttribute('role', 'group'); p.setAttribute('aria-label', 'Copia');   // group, not dialog: it sits in the page, nothing modal (audit 2026-12-12)
       const f = this.field = px(el('div', 'cl-field', p), { position: 'absolute', left: 0, right: 0, top: 0, height: P.field });
       symbol(f, 'magnifyingglass', P.mag, 'ink').style.color = 'var(--cl-mag)';
       this.tokenEl = null;

@@ -217,7 +217,7 @@
       if (!onMac && !touchOnly) root.classList.add('sl-foreign');
       this.box = el('div', 'sl-box', root);
       this.win = el('div', 'sl-win', this.box);
-      this.win.setAttribute('role', 'application'); this.win.setAttribute('aria-label', 'STT');
+      this.win.setAttribute('role', 'group'); this.win.setAttribute('aria-label', 'STT');   // group, not application: a screen reader keeps its own keys (audit 2026-12-12)
       px(this.win, { width: this.W, height: this.H, borderRadius: SPEC.radius, fontWeight: SPEC.weight.body });
       // next frame: fit() changes the block's height, which the observed page would report again in the same frame
       this.fit(); new ResizeObserver(() => { cancelAnimationFrame(this.fitRaf); this.fitRaf = requestAnimationFrame(() => this.fit()); }).observe(document.documentElement);
@@ -268,6 +268,7 @@
       px(el('div', 'sl-line', lc), { left: 0, right: 0, top: SPEC.bar, height: 0.5, background: SPEC.colors.barLine });
       px(el('div', 'sl-line', w), { left: detailX - 1, width: 1, top: 0, bottom: 0 });
       const sc = px(el('div', 'sl-col sl-side', w), { left: 0, width: K.side, background: SPEC.colors.side });
+      sc.setAttribute('role', 'listbox'); sc.setAttribute('aria-label', 'Folders');   // the folder rows are options (WCAG 4.1.2, axe aria-required-parent)
       px(el('div', 'sl-line', w), { left: K.side, width: K.sideLine, top: 0, bottom: 0, background: SPEC.colors.sideLine });
       this.drawFolders(sc);
       this.drawList(lc);
