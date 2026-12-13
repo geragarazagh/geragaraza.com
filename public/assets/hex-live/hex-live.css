@@ -1,0 +1,11 @@
+/* #HEX live block, round 3 (Opus 5.5, 2026-12-13): the colour wheel alone, 412 pt = 412 CSS px at k = 1 (hex-live.js). */
+.hx{margin:calc(var(--f,32px)*.9) 0 0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.hx-scene{position:relative;margin:0 auto}
+.hx-stage{position:absolute;left:0;top:0;transform-origin:0 0}
+.hx-base{position:absolute;left:0;top:0}
+/* the pointer's region is the disc: clip-path shapes hit testing, so the square's corners are the page's */
+.hx-screen{position:absolute;left:0;top:0;cursor:default;clip-path:circle(50%);touch-action:none;-webkit-tap-highlight-color:transparent}
+/* the loupe: above everything, takes no pointer (the sampler's window ignores the mouse) */
+.hx-loupe{position:fixed;left:0;top:0;transform-origin:0 0;pointer-events:none;display:none;z-index:2147483001}
+.hx-loupe.on{display:block}
+.hx-clip{position:fixed;left:-9999px;top:0;opacity:0}
