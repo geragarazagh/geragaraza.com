@@ -65,8 +65,13 @@
     // Page placement (departures, his word 2026-12-04: the window floats over the page at the right; the agent's numbers):
     // the window's right edge at the page's own side margin (site.css main: max(16px, 4vw)), its top level with the block's
     // place after the lead; on a column narrower than the window + 2 x 16 the whole window scaled down to it (as STT and
-    // Copia), its place kept in the page so that it covers nothing at first.
-    gutter: 16,
+    // Copia), its place kept in the page so that it covers nothing at first. The window never covers the page's own
+    // text and controls (the brew line, its Copy button, the links; 2026-12-13, Opus 5.5: at 1280-1512 the 926 pt window
+    // lay over Copy and the GitHub link): where 926 does not fit beside them, the first window starts narrower, down to
+    // Merum's minimum 553 (a window the user resized, still Merum's own); where even 553 does not fit, it starts below
+    // them, at the right, at its full size. Re-placed while untouched whenever the block's place moves (the site's
+    // stylesheet can land after this script: the lead 18 px tall, the window over the description, seen in WebKit).
+    gutter: 16, clear: 16,   // clear: the least room kept between the window and the page's text (at 1728 the 926 window keeps its 20)
     // The resize zones, rec resize_zones (rec e, the pointer swept over a still window, ±2 pt): per edge [outside,
     // inside] where the cursor turns into the resize shape, and where it lets go once shown (it holds while moving: the
     // zone is wider on the way out): top 4.8 / 2.2, out at 5.5 / 6.2; bottom 5.2 / 3.2, out at 5.8 / 5.2; left 2.8 / 3.2,
@@ -276,8 +281,12 @@
       this.build();
       this.place();
       let lastW = document.documentElement.clientWidth;
-      new ResizeObserver(() => { cancelAnimationFrame(this.fitRaf); this.fitRaf = requestAnimationFrame(() => {
-        const w = document.documentElement.clientWidth; if (w !== lastW) { lastW = w; this.place(); } }); }).observe(document.documentElement);
+      const replace = () => { cancelAnimationFrame(this.fitRaf); this.fitRaf = requestAnimationFrame(() => {
+        const w = document.documentElement.clientWidth;
+        if (w !== lastW || (!this.moved && Math.round(this.pageOrigin().y) !== this.placedAt)) { lastW = w; this.place(); } }); };
+      const ro = new ResizeObserver(replace); ro.observe(document.documentElement); ro.observe(this.host.parentNode);
+      if (document.fonts) document.fonts.ready.then(() => { if (!this.moved) this.place(); });
+      addEventListener('load', replace);
       this.bindGlobal();
       this.setKey(false);
       this.showNote(this.cur, false);
@@ -292,12 +301,37 @@
       const k = vw < F.W + 2 * G ? (vw - 2 * G) / F.W : 1;
       if (k !== this.k) { this.k = k; this.moved = false; }
       px(this.root, { height: k < 1 ? F.H * k : 0 });   // a narrow page keeps the window's room, so it covers nothing at first
-      this.W = Math.min(this.W, this.maxW()); this.fitSide();
       if (!this.moved) {
         const o = this.pageOrigin(), margin = Math.max(G, vw * 0.04);
-        this.pos = k < 1 ? { x: G, y: o.y } : { x: Math.round(vw - margin - this.W), y: Math.round(o.y) };
+        this.placedAt = Math.round(o.y);
+        const f = k < 1 ? { W: F.W, y: o.y } : this.fit(Math.round(o.y), vw - margin);
+        if (f.W !== this.W) { this.W = f.W; this.side = F.side; }   // a new first width: the sidebar fitted to it afresh (fitSide)
+        this.pos = k < 1 ? { x: G, y: o.y } : { x: Math.round(vw - margin - f.W), y: Math.round(f.y) };
       }
+      this.W = Math.min(this.W, this.maxW()); this.fitSide();
       this.clamp(); this.apply(); this.layout();
+    }
+    // The page's own text lines and controls after the block, in page coordinates: what the first window must not cover
+    obstacles() {
+      const out = [], sx = scrollX, sy = scrollY, after = (n) => this.root.compareDocumentPosition(n) & Node.DOCUMENT_POSITION_FOLLOWING;
+      const add = (r) => { if (r.width > 0 && r.height > 0) out.push({ right: r.right + sx, top: r.top + sy, bottom: r.bottom + sy }); };
+      const w = document.createTreeWalker(this.host.parentNode, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, { acceptNode: (n) =>
+        n === this.host || n === this.root ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+      for (let n = w.nextNode(); n; n = w.nextNode()) {
+        if (!after(n)) continue;
+        if (n.nodeType === 3) { if (n.data.trim()) { const g = document.createRange(); g.selectNodeContents(n); for (const r of g.getClientRects()) add(r); } }
+        else if (n.matches('a, button, input, select, textarea, [tabindex], .cmdline')) add(n.getBoundingClientRect());
+      }
+      return out;
+    }
+    fit(y, right) {
+      const F = SPEC.first, gap = SPEC.clear, obs = this.obstacles();
+      const beside = obs.filter((r) => r.top < y + F.H && r.bottom > y);
+      const L = beside.length ? Math.max(...beside.map((r) => r.right)) : -Infinity;
+      if (L + gap <= right - F.W) return { W: F.W, y };
+      const W = Math.floor(right - L - gap);
+      if (W >= this.minW()) return { W, y };
+      return { W: F.W, y: Math.ceil(Math.max(...obs.map((r) => r.bottom))) + gap };
     }
     maxW() { return (document.documentElement.clientWidth) / this.k; }
     minW() { return SPEC.sideMin + SPEC.editorMin; }
@@ -488,7 +522,9 @@
       if (!collapse) { this.collapsed = false; this.fitSide(); this.layout(); }
       this.sideBtn.setAttribute('aria-label', collapse ? 'Show Sidebar' : 'Hide Sidebar');
       const kf = table.map((p, i) => ({ transform: at(p), offset: i / n }));
-      const anims = [this.sideEl, this.splitEl].map((e) => e.animate(kf, { duration: n * S.step, easing: 'linear' }));
+      // fill forwards: the last step holds until end() runs; without it a frame could paint between the effect's end and the
+      // finish event, the whole sidebar back for one frame (the check's «never back» caught it, 2026-12-13)
+      const anims = [this.sideEl, this.splitEl].map((e) => e.animate(kf, { duration: n * S.step, easing: 'linear', fill: 'forwards' }));
       this.sliding = collapse ? 'collapse' : 'expand';
       const end = () => {
         if (this.slideEnd !== end) return;
