@@ -1,0 +1,90 @@
+/* HoldQ live block (Opus 5.5, 2026-12-13; the night's variants, variant 3 published). Units: pt of the drawn Mac = CSS px at k = 1.
+   Sources: m = ~/.local/share/holdq/main.swift (class HUD), r = the README picture measured
+   (app-pictures/final/HoldQ/scene-dark.png, 2x), vm = ~/.local/share/live-blocks/holdq/vm-2026-12-13/spec.md (macOS 27.2,
+   Dark, black desktop, 30 holds measured by code). */
+@font-face{font-family:"Inter STT";src:url(/assets/stt-live/a/inter-stt.woff2) format("woff2");font-weight:100 900;font-display:block}
+
+/* the sign: 260 x 168, corner 18 (m: maskImage radius 18; r: 520 x 336 px), takes no clicks (m: ignoresMouseEvents) */
+.hq-sign{position:fixed;left:0;top:0;width:260px;height:168px;transform-origin:0 0;border-radius:18px;z-index:2147483000;
+  pointer-events:none;display:none;font:500 13px/18px "Inter STT",Inter,-apple-system,system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;letter-spacing:.003em}   /* Inter for SF: ink 164 pt wide as SF (vm), measured by tools/label.mjs */
+.hq-sign.on{display:block}
+/* material .hudWindow, dark (vm). Over black: flat rgb(19); the rim from the edge in: white 8 % for 1 pt, then white 1.5 % for
+   0.5 pt (vm glass.md: the same over black, grey and white; over black = 38 and 23); a dark hairline just outside and a soft
+   shadow 0 4 15 (spread 0.94) black 27 %, seen only over light backdrops (glass.md) */
+.hq-sign .hq-bg{position:absolute;inset:0;border-radius:18px;background:#131313;overflow:hidden}
+.hq-sign .hq-rim{position:absolute;inset:0;border-radius:18px;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.083),inset 0 0 0 1.5px rgba(255,255,255,.015),0 0 0 .5px rgba(0,0,0,.85),0 0 0 1px rgba(0,0,0,.17),0 4px 15px .94px rgba(0,0,0,.274)}
+/* over content the material blurs what is under it: S ≈ 17.7 + 0.606 x the backdrop blurred (σ ≈ 28 pt) and saturated 1.575
+   (vm glass.md, 12 flat colours, rms 1.1); in real Safari over TTS's text within one level (safari.md). The glass is an
+   oversized layer (2σ past each edge) clipped by the panel's corners, because a browser blurs only what lies under the
+   element itself while macOS reaches past the edge (Safari's bottom 20 pt read 5-7 levels light without it: safari.md) */
+.hq-sign.glass .hq-bg{background:none}
+.hq-sign .hq-gl{position:absolute;inset:-56px;display:none}
+.hq-sign.glass .hq-gl{display:block;background:rgba(45,45,45,.394);-webkit-backdrop-filter:blur(28px) saturate(1.575);backdrop-filter:blur(28px) saturate(1.575)}
+
+/* icon 64 at x 98, 34 from the top (m: frame y 70 in 168, flipped); the artwork 52 at (104, 40) (vm): the 128 px PNGs are the
+   system's own icon images with their 12 px margin (tools/icon.swift, dark appearance) */
+.hq-sign .hq-ic{position:absolute;left:98px;top:34px;width:64px;height:64px}
+/* ring: 88 pt layer at x 86, 22 from the top; circle r 42 about (44,44), 4 pt, round caps; from twelve o'clock clockwise (m) */
+.hq-sign .hq-rg{position:absolute;left:86px;top:22px;width:88px;height:88px;overflow:visible}
+.hq-sign .hq-rg circle{fill:none;stroke-width:4;stroke-linecap:round}
+.hq-sign .hq-tr{stroke:rgba(255,255,255,.182)}   /* vm: rgb(62) over the rgb(19) panel */
+.hq-sign .hq-fl{stroke:rgba(255,255,255,.919);stroke-dasharray:1 1;stroke-dashoffset:1}   /* vm: rgb(236) over rgb(19); pathLength 1 */
+/* the line: 13 pt medium, centred in 236 at x 12; frame 128-146 from the top (m); colour rgb(231) over rgb(19), ink 130.5-143.5 (vm) */
+.hq-sign .hq-lb{position:absolute;left:12px;top:127px;   /* 1 pt above the frame: Inter's ink then sits at SF's 130.5-143.5 (label.mjs) */ width:236px;height:18px;text-align:center;color:rgba(255,255,255,.898);white-space:nowrap}
+
+/* the keys: two MacBook Pro keycaps at his screen's scale (254 ppi: 1728 pt over 345.6 mm = 5 pt/mm); 1u ≈ 16 x 15.5 mm, gap ≈ 3 mm,
+   ⌘ ≈ 23 mm (community measurements via Google AI Mode, unverified); legends: ⌘ top right, «command» bottom right, Q centred
+   (same source). A sketch until his photo of the keys. */
+.hq-keys{display:flex;justify-content:center;gap:var(--hq-gap,15px);margin:0 auto;touch-action:none;-webkit-user-select:none;user-select:none;
+  -webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;cursor:default;outline:none;width:max-content}
+.hq-keys:focus-visible .hq-k{box-shadow:0 0 0 3px rgba(0,122,255,.6)}
+.hq-k{position:relative;height:var(--hq-kh,77.5px);border-radius:var(--hq-kr,8px);background:#0c0c0c;color:#d9d9d9;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10),inset 0 0 0 1px rgba(255,255,255,.07),0 0 0 1px #000;
+  font-family:"Inter STT",Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.hq-k.q{width:var(--hq-kq,80px)}
+.hq-k.c{width:var(--hq-kc,116px)}
+.hq-k .lg{position:absolute;line-height:1}
+.hq-k.q .lg{left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-size:calc(var(--hq-kh,77.5px)*.30);font-weight:400}
+.hq-k.c .s{right:calc(var(--hq-kh,77.5px)*.12);top:calc(var(--hq-kh,77.5px)*.12);font-size:calc(var(--hq-kh,77.5px)*.21)}
+.hq-k.c .w{right:calc(var(--hq-kh,77.5px)*.12);bottom:calc(var(--hq-kh,77.5px)*.12);font-size:calc(var(--hq-kh,77.5px)*.15)}
+.hq-keys.down .hq-k{background:#070707;box-shadow:inset 0 1px 0 rgba(255,255,255,.05),inset 0 0 0 1px rgba(255,255,255,.05),0 0 0 1px #000;transform:translateY(1px)}
+
+/* variant 3 (his pick 2026-12-13): one empty untitled window drawn as Unwindow's stubs (unwindow-live uw-spec.js `stub`, uw-live.css:
+   title bar 32 fill 49, 0.5 pt line 56, content 41, rim white 0.10, corner 16, the measured key-window shadow 9-slice 64 out / 40 in),
+   at TTS's 552 x 420; the stage is the Mac at 1 CSS px = 1 pt, scaled by k (hq-v3.js) */
+.hq3{margin:calc(var(--f,32px)*.9) 0 0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.hq3-scene{position:relative;margin:0 auto}
+/* the cue under the keys: the site's .small, centred under them */
+.hq3-note{text-align:center;-webkit-user-select:text;user-select:text}
+.hq3-stage{position:absolute;left:0;top:0;width:552px;height:533.5px;transform-origin:0 0}
+.hq3-w{position:absolute;left:0;top:0;width:552px;height:420px;transform-origin:50% 50%;cursor:default}
+.hq3-w.hq3-gone{visibility:hidden;pointer-events:none}
+.hq3-sh{position:absolute;inset:-64px;border:104px solid transparent;border-image:url(a/stub-shadow-key.png) 208/104px stretch;pointer-events:none}
+.hq3-body{position:absolute;inset:0;border-radius:16px;overflow:hidden;background:rgb(41,41,41)}
+.hq3-bar{position:absolute;left:0;top:0;right:0;height:32px;background:rgb(49,49,49);box-shadow:0 .5px 0 rgb(56,56,56)}
+.hq3-rim{position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.10);pointer-events:none}
+
+/* the keys from his eight photos of his MacBook Pro (night-1212/holdq/keyboard/IMG_0539-0546, backlit, his Ukrainian layout),
+   in pt at his screen's scale (5 pt/mm): a letter key 80 x 77.5 (16 x 15.5 mm; IMG_0545 w/h 1.03), command 1.25 of a key's
+   pitch = 100 (IMG_0541: command / option on one row 1.23-1.25), the gap 8 (0.1 of a key: IMG_0541, 0545, 0546), corner 6.6
+   (0.083 of the key: IMG_0546). The cap black (the photos' 9,8,26 is the screen's blue light on it); round it the backlight
+   leaking from under the cap's edge, a 1.25 pt line rgb(200,197,188) (IMG_0546: 0.016 of the key, 166-203); the legends lit
+   white rgb(255,255,242) with a faint halo (IMG_0546: 255,255,239-243). Q alone, without his layout's Й (his answer 05:30:
+   the block is for everyone). Legend places (fractions of the cap, IMG_0546 and IMG_0544 front views): Q centred, cap
+   height 0.24 of the key's height; ⌘ top right, 0.213 high, 14.7 pt in from the top and the right; «command» bottom
+   right, x-height 0.118, 71.4 pt wide, right edge 15.6 pt in, baseline 14.3 pt up. Inter in place of the keycaps' SF. */
+.hq3-keys{position:absolute;left:0;right:0;top:456px;gap:8px;
+  /* the legends' sizes and places solved by tools/keys.mjs from the targets above (Inter 600's ink measured in Chromium; the photos' strokes are 0.128 of the cap height, Inter 500's thinner) */
+  --q-fs:25.16px;--q-x:30.39px;--q-y:23.43px;--s-fs:21.73px;--s-x:66.68px;--s-y:9.80px;--w-fs:16.86px;--w-x:8.55px;--w-y:46.86px}
+.hq3-keys .hq-k{height:77.5px;border-radius:6.6px;background:rgb(9,9,11);color:rgb(255,255,242);
+  box-shadow:0 0 0 1.25px rgb(200,197,188),0 0 2px 1.25px rgba(200,197,188,.25);font-weight:600;text-shadow:0 0 1.5px rgba(255,255,235,.45)}
+.hq3-keys .hq-k.q{width:80px}
+.hq3-keys .hq-k.c{width:100px}
+.hq3-keys .hq-k .lg{transform:none;text-align:left;right:auto;left:auto;top:auto;bottom:auto;line-height:1.2109;white-space:nowrap}
+.hq3-keys .q .l{font-weight:600;font-size:var(--q-fs);left:var(--q-x);top:var(--q-y)}
+.hq3-keys .c .s{font-size:var(--s-fs);left:var(--s-x);top:var(--s-y)}
+.hq3-keys .c .w{font-size:var(--w-fs);left:var(--w-x);top:var(--w-y);letter-spacing:var(--w-ls,0)}
+/* pressed: unmeasured (a cap seen from above hardly changes); the night's sketch kept, at his «норм» */
+.hq3-keys.down .hq-k{background:rgb(7,7,9);box-shadow:0 0 0 1.25px rgba(200,197,188,.78),0 0 2px 1.25px rgba(200,197,188,.16);transform:translateY(1px)}
