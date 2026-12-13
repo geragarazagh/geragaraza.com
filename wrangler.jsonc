@@ -6,8 +6,9 @@
     "directory": "./public",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    // Only pages go through the Worker. Files don't: they stay free and unlimited on Workers Free.
-    "run_worker_first": ["/*", "!/assets/*", "!/fonts/*", "!/icons/*", "!/favicon.ico", "!/favicon.svg", "!/apple-touch-icon.png", "!/og.png"]
+    // Only pages go through the Worker. Files don't: they stay free and unlimited on Workers Free. /fonts/, /icons/ and
+    // /og.png went with the plain redesign (2026-11-19): their addresses are pages now, a 404 with the Worker's headers.
+    "run_worker_first": ["/*", "!/assets/*", "!/favicon.ico", "!/favicon.svg", "!/apple-touch-icon.png"]
   },
   // The deployment id, which the Worker puts into the addresses of the site's own files (src/worker.js).
   "version_metadata": { "binding": "CF_VERSION_METADATA" },

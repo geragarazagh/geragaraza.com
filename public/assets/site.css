@@ -58,9 +58,10 @@ li>a{display:inline-block;padding:max(.12em,calc((44px - 1.2em)/2)) 0}
 .pl-text{display:flex;flex-direction:column;gap:calc(var(--f)*.08)}
 .pl-name{line-height:1.1}
 .pl-sub{font-size:calc(var(--f)*.64);line-height:1.2;color:var(--dim)}
-/* The way back: the pages above this one, small, over the title. */
+/* The way back: the pages above this one, small, over the title. Each link 44 px tall at least (on a phone the small text
+   left it 41: audit 2026-12-13), the extra height taken back by its margin so the line stays where it was. */
 .up{margin:0 0 calc(var(--f)*.3);font-size:calc(var(--f)*.7)}
-.up a{display:inline-block;padding:10px 0;margin:-10px 0}
+.up a{--tap:max(10px,calc((44px - 1.2em)/2));display:inline-block;padding:var(--tap) 0;margin:calc(var(--tap)*-1) 0}
 /* App page: name, the lead, Download, the Homebrew command, GitHub, the system line. */
 .lead{margin:calc(var(--f)*.6) 0 0;max-width:32em;line-height:1.3}
 /* The app's video (his word 2026-11-24): as wide as the lead's column, 16:9, the rounded corners of the command frame. */
@@ -100,6 +101,9 @@ article p a{text-decoration:underline;text-underline-offset:.15em;text-decoratio
 /* An address written out as the link's text is underlined on every page, as on the home page: the repo line of a skill
    page above (p.repo) and of an app page here (his recording 2026-11-21 08:51). «Download for Mac» is a link but not an
    address, so it stays plain. */
+/* The repo line of a skill or command-line page is a lone link too, so it taps 44 px tall like a row (audit 2026-12-13: 30 px
+   on a phone), the extra height again given back by its margin. */
+p.repo a{--tap:max(0px,calc((44px - 1.35em)/2));display:inline-block;padding:var(--tap) 0;margin:calc(var(--tap)*-1) 0}
 li>a[href^="https://github.com/"]:not([href*="/releases/"]){text-decoration:underline;text-underline-offset:.15em;text-decoration-thickness:.06em}
 .date{font-size:calc(var(--f)*.7);color:var(--dim)}
 /* Skip to the page's text: the first thing the Tab key reaches (src/worker.js puts it in), out of sight until it has focus. */

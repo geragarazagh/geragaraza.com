@@ -21,6 +21,8 @@ export default {
     // moved from Useful into it, files included.
     else if (url.pathname.startsWith('/blog/pervaya-zapis') || url.pathname.startsWith('/blog/feed')) { url.pathname = '/blog/'; moved = true; }
     else if (url.pathname.startsWith('/useful/wallpapers')) { url.pathname = url.pathname.replace('/useful/wallpapers', '/blog/wallpapers'); moved = true; }
+    // Useful itself was removed 2026-12-06 when its one row, Playlists, became the post /blog/playlists/ (dev/site.md).
+    else if (url.pathname === '/useful' || url.pathname.startsWith('/useful/')) { url.pathname = '/blog/playlists/'; moved = true; }
     // The five skills were renamed on 2026-11-18 (0.2.0, his choice of names): their old page addresses keep working.
     const renamedSkills = { 'convert': 'converter', 'youtube-download': 'your-downloader', 'text-to-speech': 'offline-tts',
       'audiobook': 'mp3-to-m4b', 'mac-clean': 'macliner' };
@@ -76,6 +78,7 @@ export default {
     // 'unsafe-inline' for styles only: every page's first-paint background above. Since the plain redesign (2026-11-19)
     // no page has pictures, sound or video of its own beyond the site icon, so blob:, data: and media went.
     // frame-src: an app page may hold his YouTube video in YouTube's no-cookie player (2026-11-24, dev/site.md «Apps»).
+    // The same three headers stand in public/_headers for /assets/*, the one path that skips this Worker: its 404 page.
     out.headers.set('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; " +
       "img-src 'self'; media-src 'self' blob:; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
     out.headers.set('X-Frame-Options', 'DENY');

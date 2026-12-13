@@ -55,6 +55,10 @@
    title bar 32 fill 49, 0.5 pt line 56, content 41, rim white 0.10, corner 16, the measured key-window shadow 9-slice 64 out / 40 in),
    at TTS's 552 x 420; the stage is the Mac at 1 CSS px = 1 pt, scaled by k (hq-v3.js) */
 .hq3{margin:calc(var(--f,32px)*.9) 0 0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* The window's shadow reaches 64 pt past it (42 px at a phone's k .65), past the screen's edge: WebKit counted that as page
+   width and let a 393 px phone scroll 26 px sideways (audit 2026-12-13). The page clips sideways at the screen's edges, where
+   the shadow was cut anyway; up and down stay open. main spans the screen, so nothing visible moves. */
+main:has(>.hq3){overflow-x:clip}
 .hq3-scene{position:relative;margin:0 auto}
 /* the cue under the keys: the site's .small, centred under them */
 .hq3-note{text-align:center;-webkit-user-select:text;user-select:text}
