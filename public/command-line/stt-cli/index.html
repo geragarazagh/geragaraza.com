@@ -51,8 +51,8 @@
        stt-cli --list-words [--json]                        prints every word in the dictionary
        stt-cli --list-pairs [--json]                        prints every replacement pair (heard&lt;Tab&gt;written)
        stt-cli --history [N] [--search QUERY] [--json]      prints recent dictations (default 20)
-       stt-cli --status [--json]                            prints active model, language, running state and counts
-       stt-cli --version                                    prints app version
+       stt-cli --status [--json]                            prints the active model, language, running state and counts
+       stt-cli --version                                    prints the app version
        stt-cli status [--json]                             prints the above and every setting, Open at Login, permissions
        stt-cli login on|off                                turns Open at Login on or off
        stt-cli start | stop                                starts STT in the background / quits it
@@ -64,12 +64,12 @@
        stt-cli key [KEY] | cancel-key [KEY]                prints or sets the recording / cancel key (opt+cmd+space, cmd+esc)
        stt-cli paste-text|copy-text [on|off]               after recognition: paste into the app in front / leave on the clipboard
        stt-cli pause-media|mute-sound [on|off]             while recording: pause what plays / mute the sound
-       stt-cli subtitles [on|off]                          also an .srt beside the text of a file (Shortcuts and the app)
+       stt-cli subtitles [on|off]                          the windowed STT&#x27;s Save Subtitles, synced; here use --srt
        stt-cli keep [never|1-day|7-days|30-days|1-year|forever] [--yes]   prints or sets how long history is kept
        stt-cli restore-words | restore-pairs               brings back removed built-in words / replacements
        stt-cli history [N] [--search QUERY] [--json]       as --history
-       stt-cli history deleted [N] [--json]                prints Recently Deleted (erased for ever after 30 days)
-       stt-cli history delete|recover|erase ID...          to Recently Deleted / back / for ever (from Recently Deleted)
+       stt-cli history deleted [N] [--json]                prints Recently Deleted (erased forever after 30 days)
+       stt-cli history delete|recover|erase ID...          to Recently Deleted / back / forever (from Recently Deleted)
        stt-cli history erase --all                         empties Recently Deleted
        stt-cli history text ID TEXT                        replaces a recording&#x27;s text
        stt-cli history again ID [MODEL]                    transcribes a recording again (with another downloaded model)</pre><button class="copy" type="button" aria-label="Copy"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g class="p"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5V6a2.5 2.5 0 0 0-2.5-2.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/></g><path class="c" d="M4.5 12.5l5 5 10-11"/></svg></button></div>
