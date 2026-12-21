@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 <url><loc>https://geragaraza.com/</loc><lastmod>2026-12-12</lastmod></url>
-<url><loc>https://geragaraza.com/apps/</loc><lastmod>2026-12-12</lastmod></url>
+<url><loc>https://geragaraza.com/apps/</loc><lastmod>2026-12-20</lastmod></url>
 <url><loc>https://geragaraza.com/apps/grids/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://geragaraza.com/apps/stt/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://geragaraza.com/apps/copia/</loc><lastmod>2026-12-16</lastmod></url>
@@ -35,7 +35,9 @@
 <url><loc>https://geragaraza.com/command-line/retyper-cli/</loc><lastmod>2026-12-16</lastmod></url>
 <url><loc>https://geragaraza.com/command-line/fully-cli/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://geragaraza.com/command-line/unwindow-cli/</loc><lastmod>2026-12-15</lastmod></url>
-<url><loc>https://geragaraza.com/command-line/holdq-cli/</loc><lastmod>2026-12-16</lastmod></url>
+<url><loc>https://geragaraza.com/command-line/holdq-cli/</loc><lastmod>2026-12-20</lastmod></url>
 <url><loc>https://geragaraza.com/command-line/save-as-markdown-cli/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://geragaraza.com/apps/copia/privacy/</loc><lastmod>2026-12-12</lastmod></url>
+<url><loc>https://geragaraza.com/apps/ambo/</loc><lastmod>2026-12-20</lastmod></url>
+<url><loc>https://geragaraza.com/apps/ambo/privacy/</loc><lastmod>2026-12-20</lastmod></url>
 </urlset>
