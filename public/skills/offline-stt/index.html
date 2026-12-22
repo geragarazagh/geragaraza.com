@@ -72,7 +72,8 @@ choice is genuinely missing:
    subtitles. Default: plain text in the reply for short clips (under ~3
    minutes), or `.txt` beside the source file for longer recordings.
 2. Language: automatic detection, or a specific ISO code (`en`, `ru`, `uk`,
-   `de`…). Default: automatic.
+   `de`…). Default: automatic. STT uses the language set in STT; one chosen here
+   is for whisper-cli and faster-whisper.
 
 Never overwrite an existing file: if `Name.txt` exists, write `Name (2).txt`.
 
@@ -85,7 +86,7 @@ order:
 
 `STT` is a free open-source macOS dictation and transcription app (MIT,
 github.com/geragarazagh/stt) running Whisper and Parakeet locally via
-`transcribe.cpp` with Silero VAD and iCloud-synced dictionary.
+`transcribe.cpp` with Silero VAD and an iCloud-synced dictionary.
 
 Find it in this order, using the first that exits 0 (`--help`, not `--version`:
 STT 0.5-0.10 know only `--help`, and before 0.9 an unknown flag opens a second
@@ -99,8 +100,7 @@ stt-cli --help
 Below, `STT` stands for the full path that worked. If its help does not list
 `--status`, this STT is older than 0.11: transcription, `--add-word` and
 `--add-pair` work, the other commands below do not. Tell the person once that
-STT&#x27;s menu has Check for Updates (or `brew upgrade --cask stt` when installed
-with Homebrew), and use what works meanwhile.
+STT&#x27;s menu has Check for Updates, and use what works meanwhile.
 
 - **Check status** (active model, downloaded models, language, dictionary and
   history counts, running state):
@@ -108,13 +108,16 @@ with Homebrew), and use what works meanwhile.
   STT --status
   STT --status --json
   ```
-  If `model: none`, tell the person to pick and download a model once in STT&#x27;s
-  Settings window, and stop.
+  If `downloaded: none`, tell the person to pick and download a model once in
+  STT&#x27;s Settings window, and stop. If the help lists `model [NAME]`, this is STT&#x27;s
+  edition with no window: the person runs `stt-cli model whisper` once
+  themselves, and `STT start` starts it.
 - **Transcribe files** (uses the model, language, and dictionary set in STT):
   ```sh
   STT &quot;INPUT.m4a&quot;
   STT --srt &quot;INPUT.mp4&quot;
   ```
+  One file per call: with several, each text starts with a line `==&gt; path &lt;==`.
   Capture stdout to a `.txt` or `.srt` file when saving beside the source.
 - **Maintain the dictation dictionary** (updates the running app live and syncs
   to other devices via iCloud; if STT is not running, start it in the
@@ -163,9 +166,8 @@ Check whether `whisper-cli` is installed:
 whisper-cli --help
 ```
 
-Look for an existing GGUF/GGML Whisper model in `~/Library/Application Support/STT/models/`,
-`~/.local/share/whisper/`, or `~/.cache/whisper/`. Never download a large model
-without the person&#x27;s yes.
+Look for a whisper.cpp model, `ggml-*.bin`, for example in `~/.local/share/whisper/`
+(STT&#x27;s own `.gguf` files and openai-whisper&#x27;s `.pt` files do not fit). If there is none, see «No engine installed».
 
 - Convert non-WAV inputs (or any format `whisper-cli` cannot decode directly)
   to 16 kHz mono WAV in a temporary folder first:
@@ -195,17 +197,12 @@ path without leaving temp files behind.
 - Report in one or two lines: output path (if saved), duration or word count,
   and engine/model used.
 
-## Install
+## No engine installed
 
-Name the command for the person&#x27;s system and wait for a yes before installing
-anything or downloading a model:
-
-- A Mac with Apple Silicon: `brew install geragarazagh/tap/stt` (or
-  download `STT.dmg` from github.com/geragarazagh/stt/releases).
-- macOS (Intel) or without STT: `brew install whisper-cpp ffmpeg`.
-- Linux: install `ffmpeg` and build `whisper.cpp` (or create a venv:
-  `python3 -m venv ~/.local/share/faster-whisper &amp;&amp; ~/.local/share/faster-whisper/bin/pip install faster-whisper`).
-- Windows: `winget install Gyan.FFmpeg` and `faster-whisper` in a Python venv.
+Install nothing and download no model yourself. Say in one sentence that this
+computer has no speech engine yet, point to «Set up a speech engine» in the
+README of this skill (github.com/geragarazagh/offline-stt), which the person
+does once, and stop. Go on when they say it is done.
 
 ## Known mistakes
 
