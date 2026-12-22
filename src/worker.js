@@ -59,9 +59,10 @@ export default {
         },
       })
       // A skip link first in every page (2026-11-16): a keyboard reaches the page's text without passing the path line;
-      // site.css (.skip) keeps it out of sight until it has focus. Every page has one <main>, which gets its target id.
+      // site.css (.skip) keeps it out of sight until it has focus. Every page has one <h1>, the target: <main> begins with the
+      // path line, so a link to it passed nothing (the review of 2026-12-22). tabindex lets the focus land there.
       .on('body', { element(e) { e.prepend('<a class="skip" href="#main">Skip to content</a>\n', { html: true }); } })
-      .on('main', { element(e) { if (!e.getAttribute('id')) e.setAttribute('id', 'main'); } })
+      .on('h1', { element(e) { e.setAttribute('id', 'main'); e.setAttribute('tabindex', '-1'); } })
       .on('link[href]', versioned('href'))
       .on('script[src]', versioned('src'))
       .on('img[src]', versioned('src'))

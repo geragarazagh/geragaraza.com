@@ -108,5 +108,7 @@ li>a[href^="https://github.com/"]:not([href*="/releases/"]){text-decoration:unde
 .date{font-size:calc(var(--f)*.7);color:var(--dim)}
 /* Skip to the page's text: the first thing the Tab key reaches (src/worker.js puts it in), out of sight until it has focus. */
 .skip{position:absolute;z-index:30;top:8px;left:16px;padding:10px 12px;background:var(--bg);font-size:calc(var(--f)*.7)}
-.skip:not(:focus){clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap;padding:0}
+h1:focus{outline:none} /* the skip link's target: a place to go on from, not a control */
+.said{position:absolute}
+.skip:not(:focus),.said{clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap;padding:0}
 .ig:focus-visible{outline-color:var(--fg)}
