@@ -37,7 +37,7 @@ li>a{display:inline-block;padding:max(.12em,calc((44px - 1.2em)/2)) 0}
   --red:#FF4245;--yellow:#FFD600;--green:#30D158;--blue:#0091FF;--claude:#D97757;--gpt:#10A37F;--gemini:#4285F4;--term:#28FE14}
 .gm{color:var(--gm)}.tg{color:var(--tg)}.pin{color:var(--pin)}.yt{color:var(--yt)}.tt{color:var(--tt)}
 /* Underlined (his word 2026-11-21): the home page's addresses that lead out (mail, Telegram, the socials, GitHub), so they
-   read as links at a glance; the site's own sections (Blog, Apps, Skills, Useful) stay plain. Same line as in a text's
+   read as links at a glance; the site's own sections (Blog, Apps, Skills, Command Line) stay plain. Same line as in a text's
    sentence. Instagram's text is a clipped gradient with no colour of its own, so its line is a second gradient layer,
    1/16 em high, along the bottom of the text's span. */
 .home a[href^="https:"],.home a[href^="mailto:"]{text-decoration:underline;text-underline-offset:.15em;text-decoration-thickness:.06em}
