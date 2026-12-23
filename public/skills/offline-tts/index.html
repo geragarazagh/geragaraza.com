@@ -74,13 +74,14 @@ listed the voices (step 2 below), with the default for each:
    computer uses, with their gender. Default: the best female voice.
 2. Speed: normal, or faster or slower (for example 1.5× or 0.8×).
    Default: normal.
-3. Where to save it and the format. Default: mp3 next to the text file, or
-   in the Downloads folder when the text came in the message.
+3. Where to save it and the format. Default: mp3 (m4a on a Mac that has no
+   ffmpeg) next to the text file, or in the Downloads folder when the text
+   came in the message.
 
 A reply such as «ok» or «go» takes the defaults. Keep the answers for the
 rest of the conversation and do not ask again. If the agent keeps files,
-offer once to save the answers in `~/.config/offline-tts.txt` (plain
-lines such as `voice: Voice 2`) and read that file before asking next time.
+offer once to save the answers in `~/.config/offline-tts.txt` (the lines
+`voice: Voice 2`, `speed: 1`, `format: mp3`, `folder: ~/Downloads`) and read that file before asking next time.
 
 ## Every file
 
@@ -99,7 +100,12 @@ lines such as `voice: Voice 2`) and read that file before asking next time.
 
 File name: the text file&#x27;s name, or the first three or four words of the
 text, with the format&#x27;s extension. If that name exists, add « (2)»; never
-overwrite a file.
+overwrite a file: the commands below do it without asking, so look first.
+Files on the way (the prepared text, a `.wav` before the mp3) go into a new
+temporary folder, TEMP below, which is deleted at the end.
+
+A long text (over about 20,000 characters, a chapter) takes minutes: run the
+command in the background, or with a longer time limit, and wait for its end.
 
 ## Engines
 
@@ -116,6 +122,7 @@ Find it, in this order, and use the first that prints a line starting with
 
 ```
 /Applications/TTS.app/Contents/Resources/tts -h
+~/.local/share/tts/tts -h
 tts -h
 ```
 
@@ -137,7 +144,7 @@ TTS -v female -r 1 -o &quot;OUTPUT.mp3&quot; &quot;TEXT.txt&quot;
 `-v`: `female`, `male`, or a name or id from the list (`&quot;Voice 1&quot;`,
 `Milena`; several, comma-separated, one per language). `-r`: speed, 1 =
 normal, 0.6 to 3.9 (the voice speaks faster itself, no stretching). `-o`: a
-folder or a file path; the extension sets the format (mp3, m4a, wav, aiff).
+folder or a file path (without it: the Desktop, so always pass it); the extension sets the format (mp3, m4a, wav, aiff).
 mp3 needs ffmpeg; without it use `.m4a`. It prints the path and length,
 for example `/Users/ann/Downloads/Report.mp3  1:27`.
 
@@ -162,9 +169,9 @@ say -v &quot;Milena&quot; -r 175 -f &quot;TEXT.txt&quot; --file-format=m4af --da
 ```
 
 `-r` is words per minute; normal is about 175 to 180. For a speed, multiply:
-1.5× is about 265, 2× about 350. For mp3: make a `.wav` with
+1.5× is about 265, 2× about 350. For mp3: make `TEMP/speech.wav` with
 `--file-format=WAVE --data-format=LEI16`, then
-`ffmpeg -i OUTPUT.wav -c:a libmp3lame -q:a 4 OUTPUT.mp3`.
+`ffmpeg -i TEMP/speech.wav -c:a libmp3lame -q:a 4 OUTPUT.mp3`.
 
 ### Linux
 
@@ -189,8 +196,8 @@ espeak-ng when Piper cannot be installed (robotic, but everywhere).
   `0.67`, 0.8× is `1.25`):
 
 ```
-~/.local/share/piper/bin/python3 -m piper --data-dir ~/.local/share/piper-voices -m ru_RU-irina-medium --length-scale 1 -i &quot;TEXT.txt&quot; -f &quot;OUTPUT.wav&quot;
-ffmpeg -i &quot;OUTPUT.wav&quot; -c:a libmp3lame -q:a 4 &quot;OUTPUT.mp3&quot;
+~/.local/share/piper/bin/python3 -m piper --data-dir ~/.local/share/piper-voices -m ru_RU-irina-medium --length-scale 1 -i &quot;TEXT.txt&quot; -f &quot;TEMP/speech.wav&quot;
+ffmpeg -i &quot;TEMP/speech.wav&quot; -c:a libmp3lame -q:a 4 &quot;OUTPUT.mp3&quot;
 ```
 
 - espeak-ng: `espeak-ng -v ru -s 175 -f &quot;TEXT.txt&quot; -w &quot;OUTPUT.wav&quot;`
@@ -205,12 +212,15 @@ Windows has no Ukrainian voice; for Ukrainian use Piper (`python -m pip
 install piper-tts`, then the Linux commands with `python` in place of
 `~/.local/share/piper/bin/python3`).
 
-Write the lines below to a file `speak.ps1` in the temporary folder, with
+Write the lines below to a file `speak.ps1` in the temporary folder, saved as
+UTF-8 with a byte order mark (without it Windows PowerShell reads names in
+Russian or Ukrainian as garbage; from Python: `encoding=&#x27;utf-8-sig&#x27;`), with
 the voice name from the list, the paths and the rate filled in, and run it
 with `powershell -NoProfile -ExecutionPolicy Bypass -File speak.ps1` (the
 bypass applies to this one run). To list the voices (name, language,
 gender), run a file with only the first three lines. If no voice of the
-text&#x27;s language is listed, use Piper.
+text&#x27;s language is listed, use Piper: not every voice added in Settings is
+open to this command.
 
 ```
 Add-Type -AssemblyName System.Speech
@@ -243,10 +253,10 @@ Engines other than `tts` read digits and signs badly (measured: macOS
 file, rewrite in the prepared copy, in the text&#x27;s own language:
 
 - every number as words, in the grammatical case the sentence needs
-  («<span lang="ru">с 18 ГБ</span>» → «<span lang="ru">с восемнадцати гигабайт</span>», «<span lang="ru">в 2026 году</span>» → «<span lang="ru">в две тысячи
-  двадцать шестом году</span>»); dates, times, money, percentages, ordinals, Roman
-  numerals, ranges («<span lang="ru">2–3 дня</span>» → «<span lang="ru">два-три дня</span>»);
-- signs and abbreviations as words: % $ € ₴ № ~ + = &amp; /, «<span lang="ru">т. е.</span>», «e.g.»,
+  («<span lang="ru">с</span> 18 <span lang="ru">ГБ</span>» → «<span lang="ru">с восемнадцати гигабайт</span>», «<span lang="ru">в</span> 2026 <span lang="ru">году</span>» → «<span lang="ru">в две тысячи</span>
+  <span lang="ru">двадцать шестом году</span>»); dates, times, money, percentages, ordinals, Roman
+  numerals, ranges («2–3 <span lang="ru">дня</span>» → «<span lang="ru">два-три дня</span>»);
+- signs and abbreviations as words: % $ € ₴ № ~ + = &amp; /, «<span lang="ru">т.</span> <span lang="ru">е.</span>», «e.g.»,
   units (GB, km/h), acronyms read as words or letters the way people say
   them;
 - links as the site&#x27;s name; emoji removed.
@@ -254,6 +264,10 @@ file, rewrite in the prepared copy, in the text&#x27;s own language:
 Change nothing else: do not shorten, translate, correct or retell the
 text. For a text over about 20,000 characters, rewrite only the paragraphs
 with digits or signs and keep the rest as it is.
+
+Then compare the copy with the source line by line (`diff`, or a few lines of
+Python): every difference must be one you meant. A sentence lost in retyping
+is not heard by anyone but the listener.
 
 ## Check
 
@@ -281,9 +295,14 @@ Name the command for the person&#x27;s system and wait for a yes.
   geragarazagh/tap/tts` (the TTS app; the command is inside it at
   `/Applications/TTS.app/Contents/Resources/tts`). Without Homebrew: the
   TTS.dmg from github.com/geragarazagh/tts/releases. On an Intel Mac, the
-  command alone: `mkdir -p ~/.local/bin &amp;&amp; curl -fsSL
-  https://raw.githubusercontent.com/geragarazagh/tts/v0.5/tts -o
-  ~/.local/bin/tts &amp;&amp; chmod +x ~/.local/bin/tts`.
+  command alone, with its pronunciation dictionary beside it: `mkdir -p
+  ~/.local/share/tts &amp;&amp; cd ~/.local/share/tts &amp;&amp; curl -fsSLO
+  https://raw.githubusercontent.com/geragarazagh/tts/v0.12/tts &amp;&amp; curl -fsSLO
+  https://raw.githubusercontent.com/geragarazagh/tts/v0.12/pronounce.json`,
+  then `shasum -a 256 tts pronounce.json` must print
+  `a018db17fed78ab907656f97a536d92d17c77fbd9fbb174659e76c28dd4a0d0e` and
+  `f3df3d51476a1e1c7d96da7f50dec5297313824c8380d1e37f42f3a64f558b48`; then
+  `chmod +x tts`.
 - mp3 on a Mac: `brew install ffmpeg`.
 - Linux: `sudo apt install ffmpeg espeak-ng python3-venv` (or the system&#x27;s
   package manager), then Piper in a virtual environment of its own:
@@ -312,8 +331,7 @@ Name the command for the person&#x27;s system and wait for a yes.
 - A text pasted into a command line breaks on quotes and length: always
   write it to a file first and pass the file.
 - Never retry a failing command more than twice. Say what failed and what
-  the person can do.
-</pre><button class="copy" type="button" aria-label="Copy"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g class="p"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5V6a2.5 2.5 0 0 0-2.5-2.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/></g><path class="c" d="M4.5 12.5l5 5 10-11"/></svg></button></div>
+  the person can do.</pre><button class="copy" type="button" aria-label="Copy"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g class="p"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5V6a2.5 2.5 0 0 0-2.5-2.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/></g><path class="c" d="M4.5 12.5l5 5 10-11"/></svg></button></div>
 </article>
 </main>
 </body>
