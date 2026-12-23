@@ -31,12 +31,13 @@
 <nav aria-label="Breadcrumb"><p class="up"><a href="/">Herman Harazha</a> / <a href="/apps/">Apps</a> / <a href="/apps/ambo/">Ambo</a></p></nav>
 <article>
 <h1>Privacy: Ambo for Mac, iPhone and iPad</h1>
-<p class="date"><time datetime="2026-12-21">Updated December 21, 2026</time></p>
+<p class="date"><time datetime="2026-12-21">Updated December 23, 2026</time></p>
 <p>Applies to Ambo by Herman Harazha: the Mac app from <a href="https://github.com/geragarazagh/ambo">GitHub</a> and the iPhone and iPad app in the App Store.</p>
 <p>Ambo collects no personal data and sends nothing to its developer. The developer has no servers; Ambo has no accounts, no analytics, no ads and no tracking.</p>
 <p>Chats are run by the command-line tools the person installed and signed in to: Antigravity, Claude Code, Codex. What is written in a chat, and what the model reads on the Mac, goes to that tool's maker (Google, Anthropic, OpenAI) under that maker's own terms. As a chat goes on, some of its messages and answers also go to the same maker's small model, with the titles of the latest chats, to name it. Ambo does not read the tools' sign-in tokens.</p>
 <p>Chats are kept on the Mac, in the app's own folder (~/.local/<wbr>share/<wbr>ambo), until the person deletes them; a deleted chat waits in Recently Deleted for the time set in Settings; a log of the app's errors and pauses is kept there for seven days.</p>
 <p>The iPhone and the iPad reach only the Mac they are paired with, over the local network and encrypted with that Mac's own certificate. Pictures and files opened on them are kept in a cache.</p>
+<p>Dictation is there when STT, a dictation app by the same developer, is on the Mac. STT records on the Mac; the iPhone and the iPad record only while a dictation runs, with the screen locked too, and send the sound to the Mac, keeping it until its words are back. The speech is recognized on the Mac, and the sound stays in STT's history there for the time set in STT.</p>
 <p>What else the Mac app asks the network for:</p>
 <ul>
 <li>Its own updates: once a day the list of releases (appcast.xml) from GitHub.</li>
