@@ -1,6 +1,5 @@
 // Command lines and texts to copy (.cmdline): the copy icon at the right copies the code or text of its block and
-// turns into a check mark for 1.5 s, the only sign, as Google, Gemini, ChatGPT and GitHub do (his examples,
-// 2026-11-11). A screen reader hears «Copied» from a line nobody sees. If the clipboard is refused, the text is selected instead, ready for Command-C.
+// turns into a check mark for 1.5 s, the only sign. A screen reader hears «Copied» from a line nobody sees. If the clipboard is refused, the text is selected instead, ready for Command-C.
 const said = document.createElement('p');
 said.setAttribute('role', 'status'); said.className = 'said';
 document.body.append(said);
