@@ -147,7 +147,13 @@ installed.
   Where a package is not found (resvg on Ubuntu 24.04), leave it out of the line; for SVG take `librsvg2-bin`:
   `rsvg-convert -w 1024 IN.svg -o OUT.png`. Debian 12 and Ubuntu 24.04 bring ImageMagick 6, which has no `magick`:
   `convert`, `mogrify` and `identify` are commands of their own there
-- Windows: `winget install Gyan.FFmpeg ImageMagick.ImageMagick JohnMacFarlane.Pandoc 7zip.7zip TheDocumentFoundation.LibreOffice calibre.calibre MikeFarah.yq`
+- Windows: `winget install Gyan.FFmpeg ImageMagick.ImageMagick JohnMacFarlane.Pandoc 7zip.7zip TheDocumentFoundation.LibreOffice calibre.calibre MikeFarah.yq`,
+  for PDF and scans `winget install QPDF.QPDF oschwartz10612.Poppler UB-Mannheim.TesseractOCR OliverBetz.ExifTool DjVuLibre.DjView`
+  and `python -m pip install img2pdf ocrmypdf` (ocrmypdf and making a PDF smaller also need Ghostscript, from ghostscript.com;
+  Tesseract brings English: another language is its file, such as `rus.traineddata` from
+  github.com/tesseract-ocr/tessdata_fast, put into Tesseract&#x27;s `tessdata` folder, which
+  needs an administrator). Not found right after the install: open a new terminal; Tesseract and DjVu may stay off the
+  PATH, then call them in full, in PowerShell with `&amp;` in front: `&amp; &quot;C:\Program Files\Tesseract-OCR\tesseract.exe&quot;`
 
 In a chat app with code execution, work on the uploaded file inside the
 sandbox and hand the result back as a download. Sandboxes often lack ffmpeg or
@@ -164,11 +170,11 @@ PDFs. If the job cannot be done there, say so plainly.
   `--crf 20` for better quality, `--crf 26` for a smaller file.
 - Fit a size: `av.py size 25M IN OUT.mp4` (two passes; lowers
   the resolution when the size leaves too few bits for it). It keeps the first
-  video and the first audio track (as stereo) and the chapters, no subtitles. Exit code 3: the
+  video, one audio track (as stereo; the default one, or `--lang ru`) and the chapters, no subtitles. Exit code 3: the
   file is under that size already, nothing was made.
 - A long film takes minutes to hours: run the command in the background, or
-  with a time limit long enough, and wait until it ends; it prints nothing
-  before that. A folder `av-work-…` left beside the result by a killed run can go.
+  with a time limit long enough, and wait until it ends: only the line
+  «Done» means the file is there. A folder `av-work-…` left beside the result by a killed run can go.
 - Only another container: `ffmpeg -i IN.mkv -map 0 -c copy -c:s mov_text OUT.mp4` (HEVC: add `-tag:v:0 hvc1`).
   If it fails, the codecs don&#x27;t fit mp4: use `av.py play`. The copy plays
   everywhere only if `av.py info` said so for every track.
@@ -188,13 +194,17 @@ PDFs. If the job cannot be done there, say so plainly.
   `ffmpeg -display_rotation 90 -i IN -map 0 -c copy OUT`.
 - Burn subtitles into the picture: `ffmpeg -i IN -vf &quot;subtitles=SUBS.srt&quot; -c:a copy OUT.mp4`
   (on macOS with the `ffmpeg` of `ffmpeg-full`, «Known mistakes»).
+- Subtitle files: srt to vtt or back `ffmpeg -i IN.srt OUT.vtt`; out of a video
+  `ffmpeg -i IN.mkv -map 0:s:0 OUT.srt` (text subtitles only); 2.5 seconds later
+  `ffmpeg -itsoffset 2.5 -i IN.srt OUT.srt`, earlier with `-2.5`, but by no more
+  than the first line&#x27;s own time: past it every line moves by that much only, and the person is told.
 - Even loudness for speech: `ffmpeg -i IN -c:v copy -af loudnorm=I=-16:TP=-1.5:LRA=11 -ar 48000 OUT`.
 
 ## Video without av.py
 
 The same decisions by hand, for a copy of the skill without the script.
 
-1. Look: `ffprobe -v error -show_entries stream=index,codec_type,codec_name,profile,pix_fmt,width,height,avg_frame_rate:stream_tags=language -of compact IN`
+1. Look: `ffprobe -v error -show_entries stream=index,codec_type,codec_name,profile,pix_fmt,width,height,avg_frame_rate:stream_tags=language:stream_disposition=default -of compact IN`
    and `ffprobe -v error -show_entries format=duration -of csv=p=0 IN`.
 2. Plays everywhere: video may be copied only if it is h264 with pix_fmt
    yuv420p or yuvj420p and profile Baseline, Constrained Baseline, Main or High; audio only if aac or mp3.
@@ -209,9 +219,11 @@ The same decisions by hand, for a copy of the skill without the script.
    If that is below width × height × fps × 0.04 ÷ 1000, add
    `-vf scale=-2:720` (then 540, 480, 360; an upright video: `scale=720:-2`) and compute again. With no scaling
    keep `-vf &quot;scale=trunc(iw/2)*2:trunc(ih/2)*2&quot;`: odd sides are refused. Two passes:
-   `ffmpeg -y -i IN -c:v libx264 -pix_fmt yuv420p -preset slow -b:v VIDEOk -pass 1 -an -f mp4 /dev/null`
+   `ffmpeg -y -i IN -map 0:V:0 -c:v libx264 -pix_fmt yuv420p -preset slow -b:v VIDEOk -pass 1 -an -f mp4 /dev/null`
    (`NUL` instead of `/dev/null` on Windows), then
-   `ffmpeg -i IN -c:v libx264 -pix_fmt yuv420p -preset slow -b:v VIDEOk -pass 2 -c:a aac -b:a 128k OUT.mp4`.
+   `ffmpeg -i IN -map 0:V:0 -map 0:a:0 -c:v libx264 -pix_fmt yuv420p -preset slow -b:v VIDEOk -pass 2 -c:a aac -b:a 128k -ac 2 OUT.mp4`
+   (`0:V:0` is the first video that is no cover picture, `0:a:0` the first sound track. Several tracks: step 1 names their
+   languages and which is the default (take that one unless another was asked for); the second is `0:a:1`, and the person is told which one went in. No sound: leave its `-map` out).
    Too big still: lower VIDEO by the overshoot and run both passes again.
    Delete the `ffmpeg2pass*` log files afterwards.
 4. Check: the durations of IN and OUT (step 1) differ by at most half a
@@ -225,7 +237,9 @@ The same decisions by hand, for a copy of the skill without the script.
   `magick IN -quality 60 OUT.avif`.
 - Longest side 2048 pixels: `magick IN -resize 2048x2048\&gt; OUT` (`\&gt;` only
   shrinks, never enlarges).
-- Many files: `magick mogrify -path OUTDIR -format jpg -background white -alpha remove -quality 90 *.heic`.
+- Many files: `magick mogrify -path OUTDIR -format jpg -background white -alpha remove -quality 90 *.[hH][eE][iI][cC]`
+  (a phone writes `.HEIC`, and `*.heic` misses it on Linux and in macOS&#x27;s zsh; on Windows `*.heic` finds both).
+  Count the files before and after.
 - SVG to PNG: `resvg -w 1024 IN.svg OUT.png`. Icon: `magick IN.png -define icon:auto-resize=256,64,48,32,16 OUT.ico`.
 - Remove location before sending to someone, on the copy:
   `exiftool -gps:all= -xmp:geotag= -overwrite_original COPY.jpg`.
@@ -242,7 +256,10 @@ The same decisions by hand, for a copy of the skill without the script.
 - Merge: `qpdf --empty --pages a.pdf b.pdf -- OUT.pdf`. Pages 3 to 7:
   `qpdf IN.pdf --pages . 3-7 -- OUT.pdf`. Rotate page 1: `qpdf IN.pdf OUT.pdf --rotate=+90:1`.
 - To pictures: `pdftoppm -r 150 -jpeg IN.pdf page`. To text: `pdftotext -layout IN.pdf OUT.txt`.
-- Pictures to PDF: `img2pdf --pagesize A4 --fit into *.jpg -o OUT.pdf`.
+- Pictures to PDF: `img2pdf --pagesize A4 --fit into page1.jpg page2.jpg -o OUT.pdf`,
+  the pages named in their order: `*.jpg` puts page10 before page2. Many of them:
+  `ls *.[jJ][pP]*[gG] | sort -V | tr &#x27;\n&#x27; &#x27;\0&#x27; | img2pdf --pagesize A4 --fit into --from-file - -o OUT.pdf`,
+  after a look at the order and the count (`ls *.[jJ][pP]*[gG] | sort -V`; `.png` pages are not in it).
 - Searchable scan: `ocrmypdf -l eng+rus IN.pdf OUT.pdf` (add `--skip-text` when some pages have text already). Choose the languages
   by looking at a page first (render one with `pdftoppm`); installed ones:
   `tesseract --list-langs`.
