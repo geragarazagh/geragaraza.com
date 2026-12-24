@@ -72,8 +72,11 @@ choice is genuinely missing:
    subtitles. Default: plain text in the reply for short clips (under ~3
    minutes), or `.txt` beside the source file for longer recordings.
 2. Language: automatic detection, or a specific ISO code (`en`, `ru`, `uk`,
-   `de`…). Default: automatic. STT uses the language set in STT; one chosen here
-   is for whisper-cli and faster-whisper.
+   `de`…). Default: automatic. One chosen here is
+   for whisper-cli and faster-whisper; STT uses the language set in STT
+   (`STT --status` names it). When the recording is in another one (the
+   person named it, or the talk or the file&#x27;s name shows it), say so before the
+   job and ask them to change it in STT.
 
 The recording is read on this computer, but text put in the reply goes where
 the conversation goes. When the person calls a recording confidential, write
@@ -84,6 +87,12 @@ allowed to: run it in the background and wait for its end. No engine here
 tells speakers apart: do not invent who is speaking.
 
 Never overwrite an existing file: if `Name.txt` exists, write `Name (2).txt`.
+Write into `Name.txt.part` and give it its name only when the command has ended
+without an error: half a transcript must not look like a whole one. A `.part`
+that is there already may belong to a run still going, such as one your tool
+stopped waiting for: look for it among the running programs, and never start a second one into the same file.
+With none running it is a leftover: delete it and begin. Delete the
+`.part` of a failed run (the script below names it `Name.txt.NUMBER.part`).
 
 ## Engines
 
@@ -187,8 +196,9 @@ Look for a whisper.cpp model, `ggml-*.bin`, for example in `~/.local/share/whisp
 - Transcribe to text or `.srt` (use `-l auto` unless a language was chosen):
   ```sh
   whisper-cli -m &quot;/path/to/ggml-large-v3-turbo.bin&quot; -l auto -nt &quot;TEMP/in.wav&quot;
-  whisper-cli -m &quot;/path/to/ggml-large-v3-turbo.bin&quot; -l auto -osrt -of &quot;OUTPUT_BASE&quot; &quot;TEMP/in.wav&quot;
+  whisper-cli -m &quot;/path/to/ggml-large-v3-turbo.bin&quot; -l auto -osrt -of &quot;TEMP/out&quot; &quot;TEMP/in.wav&quot;
   ```
+  The subtitles are `TEMP/out.srt`: move them to their name when it is done.
 Delete the temporary folder at the end, after a failure too.
 
 ### 3. Python fallback: `faster-whisper`
@@ -205,15 +215,20 @@ Write this to `fw.py` in a temporary folder and run
 and video by itself and never writes over a file.
 
 ```python
-import sys
+import os, sys
 from faster_whisper import WhisperModel
 model, media, out = sys.argv[1:4]
 lang = sys.argv[4] if len(sys.argv) &gt; 4 else None
+if os.path.exists(out): sys.exit(&quot;exists already: &quot; + out)
 def t(s): return &quot;%02d:%02d:%02d,%03d&quot; % (s // 3600, s % 3600 // 60, s % 60, s * 1000 % 1000)
 parts, info = WhisperModel(model, compute_type=&quot;int8&quot;, local_files_only=True).transcribe(media, language=lang, vad_filter=True)
-with open(out, &quot;x&quot;, encoding=&quot;utf-8&quot;) as f:
+part = &quot;%s.%d.part&quot; % (out, os.getpid())  # its own: two runs must not write into one file
+with open(part, &quot;x&quot;, encoding=&quot;utf-8&quot;) as f:
     for n, p in enumerate(parts, 1):
         f.write(&quot;%d\n%s --&gt; %s\n%s\n\n&quot; % (n, t(p.start), t(p.end), p.text.strip()) if out.endswith(&quot;.srt&quot;) else p.text.strip() + &quot;\n&quot;)
+(base, ext), n = os.path.splitext(out), 2
+while os.path.exists(out): out, n = &quot;%s (%d)%s&quot; % (base, n, ext), n + 1
+os.rename(part, out)
 print(out, info.language)
 ```
 
