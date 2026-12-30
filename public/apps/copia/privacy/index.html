@@ -31,7 +31,7 @@
 <nav aria-label="Breadcrumb"><p class="up"><a href="/">Herman Harazha</a> / <a href="/apps/">Apps</a> / <a href="/apps/copia/">Copia</a></p></nav>
 <article>
 <h1>Privacy: Copia for Mac</h1>
-<p class="date"><time datetime="2026-12-11">Updated December 11, 2026</time></p>
+<p class="date"><time datetime="2026-12-30">Updated December 30, 2026</time></p>
 <p>Applies to Copia for Mac by Herman Harazha from <a href="https://github.com/geragarazagh/copia">GitHub</a>.</p>
 <p>Copia collects no personal data and sends nothing to its developer. The developer has no servers; Copia has no accounts, no analytics, no ads and no tracking.</p>
 <p>What is copied is kept on the Mac, in the app's own folder (~/.local/<wbr>share/<wbr>copia), for as long as the Keep History setting says; deleted items stay in Recently Deleted for 30 days, then go. Passwords copied from password managers are kept too; the command line leaves them out unless asked for them.</p>
@@ -40,6 +40,7 @@
 <ul>
 <li>Updates: once a day Copia reads the list of releases (appcast.xml) from GitHub. A newer version is shown, and downloaded from GitHub only when the person chooses to install it.</li>
 <li>Link icons: when a copied link came without its site's icon, Copia asks that site for it, once per run. It reads the start of one page, up to the end of its &lt;head&gt;, and then the icon file named there. The page is the copied one only when a browser had already opened it; for any other link it is the site's front page, so a sign-in or reset link is never opened. No cookies, passwords or referrer are sent and nothing is cached; as with any visit, the site sees the Mac's IP address. The icon is kept with the item.</li>
+<li>Link previews: when a link is opened in Quick Look (Space, or the arrows while Quick Look is open), macOS loads its page, as Finder does for a saved link, and the site sees an ordinary visit. That happens only then, and never for a link copied from a password manager.</li>
 </ul>
 <p>Titles and pictures of links come from what the copying app put on the clipboard; Copia does not load the pages for them.</p>
 <p>An item leaves Copia only where the person puts it: a paste, a drag, Share or the clipboard.</p>
