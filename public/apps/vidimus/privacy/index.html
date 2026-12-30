@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Vidimus privacy</title>
+<meta name="description" content="Vidimus by Herman Harazha collects no data: the sign-in is kept in the Mac’s Keychain and goes to Google alone, with no servers, analytics or ads of the developer.">
+<meta property="og:title" content="Privacy: Vidimus for Mac">
+<meta property="og:description" content="Vidimus collects no data: the sign-in is kept in the Mac’s Keychain.">
+<link rel="stylesheet" href="/assets/site.css">
+<!-- meta -->
+<link rel="icon" href="/assets/favicons/vidimus-privacy.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/touch/vidimus-privacy.png">
+<link rel="canonical" href="https://geragaraza.com/apps/vidimus/privacy/"><!-- nosemgrep: missing-integrity (the page's own address, not a file it loads) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Herman Harazha">
+<meta property="og:url" content="https://geragaraza.com/apps/vidimus/privacy/">
+<meta property="og:image" content="https://geragaraza.com/assets/og/apps-vidimus-privacy.png?v=b68d20fe20">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Privacy: Vidimus for Mac, geragaraza.com/apps/vidimus/privacy/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image:alt" content="Privacy: Vidimus for Mac, geragaraza.com/apps/vidimus/privacy/">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://geragaraza.com/apps/vidimus/privacy/#webpage","url":"https://geragaraza.com/apps/vidimus/privacy/","name":"Vidimus privacy","isPartOf":{"@id":"https://geragaraza.com/#website"},"inLanguage":"en","primaryImageOfPage":{"@type":"ImageObject","url":"https://geragaraza.com/assets/og/apps-vidimus-privacy.png?v=b68d20fe20","width":1200,"height":630},"description":"Vidimus by Herman Harazha collects no data: the sign-in is kept in the Mac’s Keychain and goes to Google alone, with no servers, analytics or ads of the developer.","breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Herman Harazha","item":"https://geragaraza.com/"},{"@type":"ListItem","position":2,"name":"Apps","item":"https://geragaraza.com/apps/"},{"@type":"ListItem","position":3,"name":"Vidimus","item":"https://geragaraza.com/apps/vidimus/"},{"@type":"ListItem","position":4,"name":"Privacy: Vidimus for Mac","item":"https://geragaraza.com/apps/vidimus/privacy/"}]},"about":{"@id":"https://geragaraza.com/apps/vidimus/#app"}}]}</script>
+<!-- /meta -->
+</head>
+<body>
+<main>
+<nav aria-label="Breadcrumb"><p class="up"><a href="/">Herman Harazha</a> / <a href="/apps/">Apps</a> / <a href="/apps/vidimus/">Vidimus</a></p></nav>
+<article>
+<h1>Privacy: Vidimus for Mac</h1>
+<p class="date"><time datetime="2026-12-30">Updated December 30, 2026</time></p>
+<p>Applies to Vidimus, a YouTube client for Mac by Herman Harazha, from <a href="https://github.com/geragarazagh/vidimus">GitHub</a>.</p>
+<p>Vidimus collects no personal data and sends nothing to its developer. The developer has no servers; Vidimus has no analytics, no ads and no tracking of its own.</p>
+<p>Vidimus is unofficial and not affiliated with Google. Everything watched, searched and changed in it goes to YouTube, as from a browser, and Google keeps it under its own terms. With an account signed in, its lists, searches, channels, likes and comments go through it, and so does the page around a video, so Google can tell which videos were opened. The picture and the sound are asked for without the account; where YouTube refuses them, they are asked for through it, or YouTube’s own page plays them under it, with YouTube’s advertisements for an account without Premium.</p>
+<p>Signing in happens on Google’s own page. The password never reaches Vidimus; the cookies Google gives after it are kept in the Mac’s Keychain and go to Google alone. Sign Out deletes them; deleting the app without it leaves them there.</p>
+<p>With the watch history of an account on at YouTube, what is watched here is added to it; with the history off, nothing is.</p>
+<p>On the Mac, in ~/Library/<wbr>Application Support/<wbr>Vidimus, are kept the lists, where the last two hundred unfinished videos were left (while an account’s history is on), comments not yet sent, and the chat of every stream watched, messages deleted since included; the chats stay until that folder is deleted. Settings are in ~/Library/<wbr>Preferences, downloads in Movies, videos saved as Markdown in Downloads.</p>
+<p>What else Vidimus asks the network for:</p>
+<ul>
+<li>Sponsors in a video, unless Skip Sponsors is off (it is on at first): SponsorBlock (sponsor.ajay.app) is asked by four characters of a hash of the video’s ID, which many videos share, so it does not learn which one is watched.</li>
+<li>Its own updates: once a day the list of releases (appcast.xml) from GitHub.</li>
+</ul>
+<p>Subtitles and comments are translated on the Mac, by macOS.</p>
+<p>Questions: <a href="mailto:geragaraza@gmail.com">geragaraza@gmail.com</a> or the <a href="https://github.com/geragarazagh/vidimus/issues">Issues</a> of the Vidimus repository.</p>
+</article>
+</main>
+</body>
+</html>
