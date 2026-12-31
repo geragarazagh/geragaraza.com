@@ -1,3 +1,3 @@
 # geragaraza.com
 
-Personal website: https://geragaraza.com
+Static pages behind one Cloudflare Worker.
